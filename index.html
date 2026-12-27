@@ -503,7 +503,7 @@
     </div>
   </div>
 
-  <script>
+   <script>
     // Replace with your preferred Lofi audio URL/file later
     var LOFI_TRACK_URL = "";
 
@@ -518,12 +518,19 @@
 
     var mem = {};
     function readStorage(k, fallback) {
-      try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fallback; }
-      catch (_) { return k in mem ? mem[k] : fallback; }
+      try {
+        var r = window.localStorage.getItem(k);
+        return r ? JSON.parse(r) : fallback;
+      } catch (_) {
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : fallback;
+      }
     }
     function writeStorage(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); }
-      catch (_) { mem[k] = v; }
+      try {
+        window.localStorage.setItem(k, JSON.stringify(v));
+      } catch (_) {
+        mem[k] = v;
+      }
     }
 
     var state = {
@@ -533,94 +540,42 @@
       fromName: readStorage("tripotri_owner", ""),
       photoData: "",
       photoAdjust: { scale: 1, x: 0, y: 0 },
-      sticker1: "",
-      sticker2: "",
-      activeStickerSlot: 1,
+      stickerPaw: STICKER_COLLECTION.paw || "",
+      stickerCat: STICKER_COLLECTION.cat || "",
+      activeStickerKey: "paw",
       envelopeIndex: 0,
       activeRecord: null,
       generatedUrl: ""
     };
 
     function goScreen(id) {
+      var target = document.getElementById(id);
+      if (!target) return;
       document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
-      document.getElementById(id).classList.add("active");
+      target.classList.add("active");
       window.scrollTo(0, 0);
     }
 
     function syncLetterNames(toName, fromName) {
       state.toName = toName || "";
       state.fromName = fromName || "";
-      document.getElementById("nameToDisplay").textContent = state.toName;
-      document.getElementById("nameFromDisplay").textContent = state.fromName;
+      var toEl = document.getElementById("nameToDisplay");
+      var fromEl = document.getElementById("nameFromDisplay");
+      if (toEl) toEl.textContent = state.toName;
+      if (fromEl) fromEl.textContent = state.fromName;
     }
 
     function applyPhotoTransform() {
       var img = document.getElementById("photoPreview");
+      if (!img) return;
       var adj = state.photoAdjust;
       img.style.transform = "translate(" + adj.x + "%, " + adj.y + "%) scale(" + adj.scale + ")";
     }
 
-    (function checkIncomingLink() {
-      var params = new URLSearchParams(window.location.search);
-      var toParam = params.get("to");
-      if (toParam) {
-        state.mode = "link";
-        syncLetterNames(toParam, "");
-        goScreen("screen-letter");
-      }
-    })();
-
-    var lofiAudio = null, lofiOn = false;
-    function toggleAudio() {
-      lofiOn = !lofiOn;
-      document.getElementById("audioToggle").textContent = lofiOn ? "Lofi: On" : "Lofi: Off";
-      if (!LOFI_TRACK_URL) return;
-      if (!lofiAudio) {
-        lofiAudio = new Audio(LOFI_TRACK_URL);
-        lofiAudio.loop = true;
-      }
-      if (lofiOn) lofiAudio.play().catch(function () {});
-      else lofiAudio.pause();
-    }
-
-    function playGiggle() {
-      try {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        var ctx = new Ctx();
-        [580, 740, 680, 880, 960].forEach(function (f, i) {
-          var t = ctx.currentTime + i * 0.075;
-          var osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f * 0.9, t);
-          osc.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.06);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-          osc.connect(g).connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.09);
-        });
-      } catch (_) {}
-    }
-
-    var homeStage = document.getElementById("homeStage");
-    var patBusy = false;
-    function patBunny() {
-      if (patBusy) return;
-      patBusy = true;
-      var stars = document.querySelectorAll(".star");
-      var toast = document.getElementById("tickleToast");
-      homeStage.classList.add("pat-bounce");
-      stars.forEach(function (s) { s.classList.add("boost"); });
-      playGiggle();
-      toast.classList.add("show");
-      setTimeout(function () {
-        toast.classList.remove("show");
-        homeStage.classList.remove("pat-bounce");
-        stars.forEach(function (s) { s.classList.remove("boost"); });
-        patBusy = false;
-        goScreen("screen-menu");
-      }, 1500);
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
     }
 
     function compressImageFile(file, maxSize, cb) {
@@ -635,15 +590,10 @@
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
           cb(c.toDataURL("image/png"));
         };
+        img.onerror = function () { cb(r.result); };
         img.src = r.result;
       };
       r.readAsDataURL(file);
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
     }
 
     function buildSheetHtml(rec) {
@@ -655,15 +605,15 @@
         "</div>" +
         '<div class="ck-lines-wrap"><div class="ck-text-zone">' + escapeHtml(rec.body) + "</div></div>" +
         '<div class="ck-bottom-grid">' +
-          '<div class="ck-sticker-slot ' + (rec.sticker2 ? "filled" : "") + '" style="pointer-events:none;' + (rec.sticker2 ? "" : "opacity:0;") + '">' +
-            (rec.sticker2 ? '<img src="' + rec.sticker2 + '" style="display:block;" alt="Sticker 2" />' : "") +
+          '<div class="ck-sticker-slot ' + (rec.stickerPaw ? "filled" : "") + '" style="pointer-events:none;' + (rec.stickerPaw ? "" : "opacity:0;") + '">' +
+            (rec.stickerPaw ? '<img src="' + rec.stickerPaw + '" style="display:block;" alt="Sticker 1" />' : "") +
           "</div>" +
           '<div class="ck-signoff">' +
             '<div class="ck-sign-row"><span class="ck-sign-label">To:</span><span class="ck-sign-val">' + escapeHtml(rec.toName || "") + "</span></div>" +
             '<div class="ck-sign-row"><span class="ck-sign-label">From:</span><span class="ck-sign-val">' + escapeHtml(rec.fromName || "") + "</span></div>" +
           "</div>" +
-          '<div class="ck-sticker-slot ' + (rec.sticker1 ? "filled" : "") + '" style="pointer-events:none;' + (rec.sticker1 ? "" : "opacity:0;") + '">' +
-            (rec.sticker1 ? '<img src="' + rec.sticker1 + '" style="display:block;" alt="Sticker 1" />' : "") +
+          '<div class="ck-sticker-slot ' + (rec.stickerCat ? "filled" : "") + '" style="pointer-events:none;' + (rec.stickerCat ? "" : "opacity:0;") + '">' +
+            (rec.stickerCat ? '<img src="' + rec.stickerCat + '" style="display:block;" alt="Sticker 2" />' : "") +
           "</div>" +
         "</div>"
       );
@@ -671,6 +621,7 @@
 
     function buildEnvelopeGrid() {
       var grid = document.getElementById("envelopeGrid");
+      if (!grid) return;
       grid.innerHTML = "";
       ENVELOPES.forEach(function (env, idx) {
         var card = document.createElement("div");
@@ -688,12 +639,17 @@
 
     function syncStageEnvelope() {
       var stage = document.getElementById("stageEnvelope");
-      stage.src = ENVELOPES[state.envelopeIndex].src;
-      stage.classList.remove("opened");
+      if (stage) {
+        stage.src = ENVELOPES[state.envelopeIndex].src;
+        stage.classList.remove("opened");
+      }
       var preview = document.getElementById("extractedLetter");
-      preview.classList.remove("show");
-      preview.innerHTML = "";
-      document.getElementById("envHint").textContent = "Tap the envelope to open";
+      if (preview) {
+        preview.classList.remove("show");
+        preview.innerHTML = "";
+      }
+      var hint = document.getElementById("envHint");
+      if (hint) hint.textContent = "Tap the envelope to open";
     }
 
     function openEnvelope() {
@@ -712,19 +668,27 @@
       document.getElementById("fullscreenOverlay").classList.add("open");
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        ctx.rect(x, y, w, h);
+      }
+    }
+
     function exportLetterPng(rec) {
       var canvas = document.createElement("canvas");
-      canvas.width = 900; canvas.height = 1480;
+      canvas.width = 900;
+      canvas.height = 1480;
       var ctx = canvas.getContext("2d");
 
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Photo frame
       var fx = 60, fy = 60, fw = 780, fh = 585;
 
       function drawRest() {
-        // Dashed ruled lines + letter text
         ctx.save();
         ctx.strokeStyle = "rgba(140,142,137,0.55)";
         ctx.lineWidth = 2;
@@ -761,7 +725,6 @@
           }
         });
 
-        // Sign-off To / From
         ctx.save();
         ctx.strokeStyle = "rgba(108,112,104,0.65)";
         ctx.lineWidth = 2;
@@ -775,7 +738,6 @@
         ctx.fillText("To:  " + (rec.toName || ""), 256, 1310);
         ctx.fillText("From:  " + (rec.fromName || ""), 256, 1385);
 
-        // Save/Share PNG
         canvas.toBlob(function (blob) {
           if (!blob) return;
           var file = new File([blob], "tripotri-clover.png", { type: "image/png" });
@@ -784,26 +746,29 @@
             return;
           }
           var url = URL.createObjectURL(blob), a = document.createElement("a");
-          a.href = url; a.download = "tripotri-clover.png";
-          document.body.appendChild(a); a.click(); a.remove();
+          a.href = url;
+          a.download = "tripotri-clover.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         }, "image/png");
       }
 
       function drawStickers() {
-        var s1Done = !rec.sticker1, s2Done = !rec.sticker2;
-        function check() { if (s1Done && s2Done) drawRest(); }
-        if (rec.sticker2) {
-          var s2 = new Image();
-          s2.onload = function () { ctx.drawImage(s2, 60, 1255, 160, 160); s2Done = true; check(); };
-          s2.onerror = function () { s2Done = true; check(); };
-          s2.src = rec.sticker2;
+        var pawDone = !rec.stickerPaw, catDone = !rec.stickerCat;
+        function check() { if (pawDone && catDone) drawRest(); }
+        if (rec.stickerPaw) {
+          var p = new Image();
+          p.onload = function () { ctx.drawImage(p, 60, 1255, 160, 160); pawDone = true; check(); };
+          p.onerror = function () { pawDone = true; check(); };
+          p.src = rec.stickerPaw;
         }
-        if (rec.sticker1) {
-          var s1 = new Image();
-          s1.onload = function () { ctx.drawImage(s1, 680, 1255, 160, 160); s1Done = true; check(); };
-          s1.onerror = function () { s1Done = true; check(); };
-          s1.src = rec.sticker1;
+        if (rec.stickerCat) {
+          var c = new Image();
+          c.onload = function () { ctx.drawImage(c, 680, 1255, 160, 160); catDone = true; check(); };
+          c.onerror = function () { catDone = true; check(); };
+          c.src = rec.stickerCat;
         }
         check();
       }
@@ -813,8 +778,7 @@
         ph.onload = function () {
           var adj = rec.photoAdjust || { scale: 1, x: 0, y: 0 };
           ctx.save();
-          ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(fx, fy, fw, fh, 18) : ctx.rect(fx, fy, fw, fh);
+          drawRoundedRect(ctx, fx, fy, fw, fh, 18);
           ctx.clip();
           var cover = Math.max(fw / ph.width, fh / ph.height) * adj.scale;
           var dw = ph.width * cover, dh = ph.height * cover;
@@ -840,9 +804,22 @@
     function renderMyClovers() {
       var list = document.getElementById("cloverList");
       var all = readStorage("tripotri_clovers", []);
-      if (!all.length) { list.innerHTML = '<p style="text-align:center; color:var(--muted);">No CLOVERS yet.</p>'; return; }
+      if (!all.length) {
+        list.innerHTML = '<p style="text-align:center; color:var(--muted);">No CLOVERS yet.</p>';
+        return;
+      }
       list.innerHTML = all.map(function (item) {
-        return '<div class="clover-item"><div><strong>' + (item.mode === "link" ? "Tripotri link" : "Direct gift") + '</strong><div style="font-size:12px; color:var(--muted);">To: ' + escapeHtml(item.toName || "—") + ' · From: ' + escapeHtml(item.fromName || "—") + '</div></div><button class="btn btn-ghost" data-id="' + item.id + '" type="button">Open</button></div>';
+        return (
+          '<div class="clover-item"><div><strong>' +
+          (item.mode === "link" ? "Tripotri link" : "Direct gift") +
+          '</strong><div style="font-size:12px; color:var(--muted);">To: ' +
+          escapeHtml(item.toName || "—") +
+          " · From: " +
+          escapeHtml(item.fromName || "—") +
+          '</div></div><button class="btn btn-ghost" data-id="' +
+          item.id +
+          '" type="button">Open</button></div>'
+        );
       }).join("");
       list.querySelectorAll("[data-id]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -852,9 +829,71 @@
       });
     }
 
-    document.getElementById("audioToggle").addEventListener("click", toggleAudio);
-    homeStage.addEventListener("click", patBunny);
+    // Event delegation so Back / navigation always works
+    document.addEventListener("click", function (e) {
+      var goBtn = e.target.closest("[data-go]");
+      if (goBtn) {
+        e.preventDefault();
+        goScreen(goBtn.getAttribute("data-go"));
+      }
+    });
 
+    // Lofi toggle
+    var lofiAudio = null, lofiOn = false;
+    document.getElementById("audioToggle").addEventListener("click", function () {
+      lofiOn = !lofiOn;
+      this.textContent = lofiOn ? "Lofi: On" : "Lofi: Off";
+      if (!LOFI_TRACK_URL) return;
+      if (!lofiAudio) { lofiAudio = new Audio(LOFI_TRACK_URL); lofiAudio.loop = true; }
+      if (lofiOn) lofiAudio.play().catch(function () {});
+      else lofiAudio.pause();
+    });
+
+    // Giggle + home bunny pat
+    function playGiggle() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        [580, 740, 680, 880, 960].forEach(function (f, i) {
+          var t = ctx.currentTime + i * 0.075;
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 0.9, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.06);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+        });
+      } catch (_) {}
+    }
+
+    var homeStage = document.getElementById("homeStage");
+    var patBusy = false;
+    if (homeStage) {
+      homeStage.addEventListener("click", function () {
+        if (patBusy) return;
+        patBusy = true;
+        var stars = document.querySelectorAll(".star");
+        var toast = document.getElementById("tickleToast");
+        homeStage.classList.add("pat-bounce");
+        stars.forEach(function (s) { s.classList.add("boost"); });
+        playGiggle();
+        if (toast) toast.classList.add("show");
+        setTimeout(function () {
+          if (toast) toast.classList.remove("show");
+          homeStage.classList.remove("pat-bounce");
+          stars.forEach(function (s) { s.classList.remove("boost"); });
+          patBusy = false;
+          goScreen("screen-menu");
+        }, 1200);
+      });
+    }
+
+    // Menu & link flow
     document.getElementById("btnGetClover").addEventListener("click", function () {
       if (state.ownerName) document.getElementById("ownerNameInput").value = state.ownerName;
       document.getElementById("nameStepBox").style.display = "flex";
@@ -866,8 +905,7 @@
       var name = document.getElementById("ownerNameInput").value.trim() || "Friend";
       state.ownerName = name;
       writeStorage("tripotri_owner", name);
-      var base = window.location.href.split("?")[0];
-      var link = base + "?to=" + encodeURIComponent(name);
+      var link = window.location.href.split("?")[0] + "?to=" + encodeURIComponent(name);
       state.generatedUrl = link;
       document.getElementById("generatedLinkText").textContent = link;
       document.getElementById("nameStepBox").style.display = "none";
@@ -891,6 +929,7 @@
         }).catch(function () {});
       }
     });
+
     document.getElementById("btnPreviewAsRecipient").addEventListener("click", function () {
       state.mode = "link";
       syncLetterNames(state.ownerName || "Friend", "");
@@ -914,11 +953,47 @@
       goScreen("screen-letter");
     });
 
-    document.getElementById("btnMyClovers").addEventListener("click", function () { renderMyClovers(); goScreen("screen-my"); });
+    document.getElementById("btnMyClovers").addEventListener("click", function () {
+      renderMyClovers();
+      goScreen("screen-my");
+    });
 
-    document.getElementById("photoSlot").addEventListener("click", function () { document.getElementById("photoInput").click(); });
-    document.getElementById("photoInput").addEventListener("change", function (e) {
-      var f = e.target.files && e.target.files[0]; if (!f) return;
+    // Photo upload + drag/zoom/pan crop
+    var photoSlot = document.getElementById("photoSlot");
+    var photoInput = document.getElementById("photoInput");
+    photoSlot.addEventListener("click", function () {
+      if (!state.photoData) photoInput.click();
+    });
+    document.getElementById("btnPhotoChange").addEventListener("click", function () {
+      photoInput.click();
+    });
+
+    var draggingPhoto = false, dragStartX = 0, dragStartY = 0;
+    photoSlot.addEventListener("pointerdown", function (e) {
+      if (!state.photoData) return;
+      draggingPhoto = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      photoSlot.setPointerCapture(e.pointerId);
+    });
+    photoSlot.addEventListener("pointermove", function (e) {
+      if (!draggingPhoto) return;
+      var rect = photoSlot.getBoundingClientRect();
+      var dx = ((e.clientX - dragStartX) / rect.width) * 100;
+      var dy = ((e.clientY - dragStartY) / rect.height) * 100;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      state.photoAdjust.x = Math.max(-45, Math.min(45, state.photoAdjust.x + dx));
+      state.photoAdjust.y = Math.max(-45, Math.min(45, state.photoAdjust.y + dy));
+      document.getElementById("photoX").value = Math.round(state.photoAdjust.x);
+      document.getElementById("photoY").value = Math.round(state.photoAdjust.y);
+      applyPhotoTransform();
+    });
+    photoSlot.addEventListener("pointerup", function () { draggingPhoto = false; });
+
+    photoInput.addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
       compressImageFile(f, 900, function (url) {
         state.photoData = url;
         state.photoAdjust = { scale: 1, x: 0, y: 0 };
@@ -954,78 +1029,95 @@
       applyPhotoTransform();
     });
 
-    document.getElementById("stickerSlot1").addEventListener("click", function () {
-      state.activeStickerSlot = 1;
-      if (STICKER_COLLECTION.length) {
-        var next = STICKER_COLLECTION[0];
-        state.sticker1 = next;
-        var i1 = document.getElementById("stickerImg1"); i1.src = next; i1.style.display = "block";
-        document.getElementById("stickerSlot1").classList.add("filled");
+    // Stickers: open file picker when collection is empty
+    var stickerInput = document.getElementById("stickerInput");
+    function applyStickerData(key, url) {
+      if (key === "paw") {
+        state.stickerPaw = url;
+        var i = document.getElementById("stickerImgPaw");
+        i.src = url; i.style.display = "block";
+        document.getElementById("stickerSlotPaw").classList.add("filled");
+      } else {
+        state.stickerCat = url;
+        var i2 = document.getElementById("stickerImgCat");
+        i2.src = url; i2.style.display = "block";
+        document.getElementById("stickerSlotCat").classList.add("filled");
+      }
+    }
+    function openStickerPicker(key) {
+      state.activeStickerKey = key;
+      var preset = STICKER_COLLECTION[key];
+      if (preset) {
+        applyStickerData(key, preset);
         return;
       }
-      document.getElementById("stickerInput").click();
-    });
-    document.getElementById("stickerSlot2").addEventListener("click", function () {
-      state.activeStickerSlot = 2;
-      if (STICKER_COLLECTION.length) {
-        var next = STICKER_COLLECTION[STICKER_COLLECTION.length - 1];
-        state.sticker2 = next;
-        var i2 = document.getElementById("stickerImg2"); i2.src = next; i2.style.display = "block";
-        document.getElementById("stickerSlot2").classList.add("filled");
-        return;
-      }
-      document.getElementById("stickerInput").click();
-    });
-    document.getElementById("stickerInput").addEventListener("change", function (e) {
-      var f = e.target.files && e.target.files[0]; if (!f) return;
+      stickerInput.value = "";
+      stickerInput.click();
+    }
+    document.getElementById("stickerSlotPaw").addEventListener("click", function () { openStickerPicker("paw"); });
+    document.getElementById("stickerSlotCat").addEventListener("click", function () { openStickerPicker("cat"); });
+    stickerInput.addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
       compressImageFile(f, 320, function (url) {
-        if (state.activeStickerSlot === 1) {
-          state.sticker1 = url;
-          var i1 = document.getElementById("stickerImg1"); i1.src = url; i1.style.display = "block";
-          document.getElementById("stickerSlot1").classList.add("filled");
-        } else {
-          state.sticker2 = url;
-          var i2 = document.getElementById("stickerImg2"); i2.src = url; i2.style.display = "block";
-          document.getElementById("stickerSlot2").classList.add("filled");
-        }
+        applyStickerData(state.activeStickerKey, url);
       });
     });
 
+    // Seal & Choose Envelope
     document.getElementById("btnSealEnvelope").addEventListener("click", function () {
+      var bodyEl = document.getElementById("letterBody");
       var rec = {
         id: Date.now(),
         mode: state.mode,
         toName: state.toName,
         fromName: state.fromName,
-        body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
+        body: (bodyEl && bodyEl.value.trim()) || "Wishing you a calm, bright New Year.",
         photoData: state.photoData,
         photoAdjust: {
           scale: state.photoAdjust.scale,
           x: state.photoAdjust.x,
           y: state.photoAdjust.y
         },
-        sticker1: state.sticker1,
-        sticker2: state.sticker2
+        stickerPaw: state.stickerPaw,
+        stickerCat: state.stickerCat
       };
       state.activeRecord = rec;
-      var all = readStorage("tripotri_clovers", []);
-      all.unshift(rec);
-      writeStorage("tripotri_clovers", all);
+      try {
+        var all = readStorage("tripotri_clovers", []);
+        all.unshift(rec);
+        writeStorage("tripotri_clovers", all.slice(0, 10));
+      } catch (_) {}
       buildEnvelopeGrid();
       goScreen("screen-envelope");
     });
 
     document.getElementById("stageEnvelope").addEventListener("click", openEnvelope);
-    document.getElementById("extractedLetter").addEventListener("click", function () { if (state.activeRecord) openFullscreen(state.activeRecord); });
-    document.getElementById("btnCloseFull").addEventListener("click", function () { document.getElementById("fullscreenOverlay").classList.remove("open"); });
-    document.getElementById("btnSaveImg").addEventListener("click", function () { if (state.activeRecord) exportLetterPng(state.activeRecord); });
+    document.getElementById("extractedLetter").addEventListener("click", function () {
+      if (state.activeRecord) openFullscreen(state.activeRecord);
+    });
+    document.getElementById("btnCloseFull").addEventListener("click", function () {
+      document.getElementById("fullscreenOverlay").classList.remove("open");
+    });
+    document.getElementById("btnSaveImg").addEventListener("click", function () {
+      if (state.activeRecord) exportLetterPng(state.activeRecord);
+    });
     document.getElementById("btnShare").addEventListener("click", function () {
       var rec = state.activeRecord;
       if (!rec) return;
       var text = "To: " + rec.toName + "\n" + rec.body + "\nFrom: " + rec.fromName;
       if (navigator.share) navigator.share({ title: "TRIPOTRI Clover", text: text }).catch(function () {});
     });
-    document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { goScreen(b.dataset.go); }); });
+
+    // Incoming link
+    (function () {
+      var toParam = new URLSearchParams(window.location.search).get("to");
+      if (toParam) {
+        state.mode = "link";
+        syncLetterNames(toParam, "");
+        goScreen("screen-letter");
+      }
+    })();
   </script>
 </body>
 </html>
