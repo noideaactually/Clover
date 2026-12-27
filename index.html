@@ -56,7 +56,7 @@
       font-family: "Lora", Georgia, serif;
     }
 
-    /* Home mascot: clean bounce, NO fake overlay bar */
+    /* Bunny mascot: 1s natural blink + pat eye-close bounce */
     .home-stage {
       position: relative; width: 100%;
       display: flex; align-items: center; justify-content: center;
@@ -69,7 +69,7 @@
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
     }
     .home-stage.pat-bounce .home-img {
-      animation: bunnyBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: bunnyBounce 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
       filter: drop-shadow(0 0 16px rgba(212, 178, 106, 0.65));
     }
     @keyframes bunnyBounce {
@@ -77,6 +77,26 @@
       30% { transform: scale(1.04, 0.95) translateY(6px); }
       60% { transform: scale(0.98, 1.04) translateY(-10px); }
       100% { transform: scale(1) translateY(0); }
+    }
+
+    .bunny-eyelid {
+      position: absolute;
+      top: 39%;
+      left: 50%;
+      width: 34%;
+      height: 11%;
+      transform: translateX(-50%) scaleY(0);
+      transform-origin: center;
+      background: radial-gradient(ellipse at center, #F5EFE4 60%, rgba(245, 239, 228, 0) 100%);
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.08s ease, opacity 0.08s ease;
+    }
+    .home-stage.blinking .bunny-eyelid,
+    .home-stage.pat-bounce .bunny-eyelid {
+      opacity: 0.95;
+      transform: translateX(-50%) scaleY(1);
     }
 
     .star {
@@ -148,35 +168,15 @@
       overflow: hidden;
     }
     .sweetie-card::after {
-      content: "✦";
-      position: absolute;
-      top: 12px;
-      right: 16px;
-      color: var(--gold);
-      font-size: 16px;
     }
-    .sweetie-heading {
-      font-style: italic;
-      font-size: 18px;
-      color: var(--matcha-dark);
-      letter-spacing: 0.02em;
-    }
-    .sweetie-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .sweetie-heading { font-style: italic; font-size: 18px; color: var(--matcha-dark); }
+    .sweetie-sub { font-size: 13px; color: var(--muted); }
     .link-pill-box {
-      background: var(--ivory);
-      border: 1px solid rgba(110, 130, 102, 0.45);
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 12px;
-      color: var(--ink);
-      word-break: break-all;
-      text-align: center;
+      background: var(--ivory); border: 1px solid rgba(110, 130, 102, 0.45);
+      border-radius: 16px; padding: 12px 14px; font-size: 12px; word-break: break-all;
     }
 
-    /* Fixed 33297.png stationery sheet: two fonts (Lora + Indie Flower) */
+    /* 33297.png blank-slot letter sheet */
     .cloverkin-sheet {
       position: relative;
       width: 100%;
@@ -186,25 +186,44 @@
       overflow: hidden;
       box-shadow: 0 12px 28px rgba(47, 51, 45, 0.08);
       font-family: "Lora", Georgia, serif;
-      letter-spacing: 0.01em;
     }
 
     .ck-photo-zone {
       position: absolute;
-      top: 14.2%;
-      left: 11.2%;
-      width: 77.6%;
-      height: 27.8%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      top: 14.3%;
+      left: 11.4%;
+      width: 77.2%;
+      height: 27.4%;
       cursor: pointer;
       overflow: hidden;
       background: transparent;
     }
-    .ck-photo-zone img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .ck-photo-zone img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      transform-origin: center center;
+    }
 
-    /* Starts right on the first dashed line */
+    .adjust-bar {
+      display: none;
+      width: 100%;
+      background: var(--ivory-deep);
+      border: 1px solid rgba(110, 130, 102, 0.35);
+      border-radius: 16px;
+      padding: 10px 14px;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .adjust-bar.show { display: flex; }
+    .adjust-row { display: flex; align-items: center; gap: 8px; }
+    .adjust-row input[type="range"] { flex: 1; accent-color: var(--matcha); }
+
     .ck-text-zone {
       position: absolute;
       top: 43.2%;
@@ -216,7 +235,6 @@
       resize: none;
       font-family: "Lora", Georgia, serif;
       font-size: 14px;
-      font-weight: 400;
       line-height: 1.94;
       color: #363934;
       outline: none;
@@ -229,15 +247,11 @@
       cursor: pointer;
       overflow: hidden;
       background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .ck-sticker-slot.top-right { top: 75.2%; right: 9.2%; }
     .ck-sticker-slot.bottom-left { bottom: 4.8%; left: 9.2%; }
     .ck-sticker-slot img { width: 100%; height: 100%; object-fit: contain; display: none; }
 
-    /* Names sit directly over the printed To: / From: dashed lines */
     .ck-name-to,
     .ck-name-from {
       position: absolute;
@@ -245,7 +259,6 @@
       width: 44%;
       font-family: "Indie Flower", cursive;
       font-size: 20px;
-      font-weight: 400;
       line-height: 1.1;
       color: #2E312C;
       pointer-events: none;
@@ -291,6 +304,7 @@
     <section class="screen active" id="screen-home">
       <div class="home-stage" id="homeStage">
         <img id="homeMascot" class="home-img" src="./33225.png" alt="Bunny mascot" />
+        <span class="bunny-eyelid" aria-hidden="true"></span>
         <span class="star s1"></span>
         <span class="star s2"></span>
         <span class="star s3"></span>
@@ -311,17 +325,17 @@
         <span class="badge">OH UNICORN!</span>
         <p style="font-size: 15px;">your name, please...</p>
         <input id="ownerNameInput" class="input-pill" type="text" placeholder="Type your name" maxlength="32" />
-        <button class="btn btn-primary" id="btnGenerateLink" type="button">Create my Cloverkins link</button>
+        <button class="btn btn-primary" id="btnGenerateLink" type="button">Create my "Tripotri" link</button>
       </div>
 
       <div class="sweetie-card" id="linkResult" style="display:none;">
-        <span class="badge">CLOVER LINK READY</span>
+        <span class="badge">TRIPOTRI LINK READY</span>
         <p class="sweetie-heading">Here you go sweetie......</p>
         <div class="link-pill-box" id="generatedLinkText"></div>
-        <p class="sweetie-sub">Share this link with your Cloverkins.</p>
+        <p class="sweetie-sub">Share this link with your friends.</p>
         <button class="btn btn-primary" id="btnCopyLink" type="button">Copy Link</button>
         <button class="btn btn-outline" id="btnShareLink" type="button">Share Link</button>
-        <button class="btn btn-ghost" id="btnPreviewAsCloverkin" type="button">Preview as Cloverkin</button>
+        <button class="btn btn-ghost" id="btnPreviewAsRecipient" type="button">Preview Letter</button>
       </div>
       <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
     </section>
@@ -358,6 +372,20 @@
         <span class="ck-name-from" id="nameFromDisplay"></span>
       </div>
 
+      <div class="adjust-bar" id="photoAdjustBar">
+        <div class="adjust-row">
+          <span>Zoom</span>
+          <input id="photoZoom" type="range" min="1" max="2.2" step="0.05" value="1" />
+          <button class="btn btn-ghost" id="btnPhotoReset" style="padding:4px 10px;" type="button">Reset</button>
+        </div>
+        <div class="adjust-row">
+          <span>X</span>
+          <input id="photoX" type="range" min="-40" max="40" step="1" value="0" />
+          <span>Y</span>
+          <input id="photoY" type="range" min="-40" max="40" step="1" value="0" />
+        </div>
+      </div>
+
       <button class="btn btn-primary" id="btnSealEnvelope" type="button">Seal & Choose Envelope</button>
       <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
     </section>
@@ -389,6 +417,12 @@
   </div>
 
   <script>
+    // Replace with your preferred Lofi audio URL/file later
+    var LOFI_TRACK_URL = "";
+
+    // Leave empty for blank slots; add your sticker image URLs here later
+    var STICKER_COLLECTION = [];
+
     var ENVELOPES = [
       { id: "kraft", label: "Kraft Lace", src: "./33250.jpg" },
       { id: "ribbon", label: "Blush Ribbon", src: "./33251.jpg" },
@@ -411,6 +445,7 @@
       toName: "",
       fromName: readStorage("tripotri_owner", ""),
       photoData: "",
+      photoAdjust: { scale: 1, x: 0, y: 0 },
       sticker1: "",
       sticker2: "",
       activeStickerSlot: 1,
@@ -432,6 +467,12 @@
       document.getElementById("nameFromDisplay").textContent = state.fromName;
     }
 
+    function applyPhotoTransform() {
+      var img = document.getElementById("photoPreview");
+      var adj = state.photoAdjust;
+      img.style.transform = "translate(" + adj.x + "%, " + adj.y + "%) scale(" + adj.scale + ")";
+    }
+
     (function checkIncomingLink() {
       var params = new URLSearchParams(window.location.search);
       var toParam = params.get("to");
@@ -442,40 +483,36 @@
       }
     })();
 
-    var audioCtx = null, chimeTimer = null, lofiOn = false;
+    // Natural blink every ~1s on home screen
+    var homeStage = document.getElementById("homeStage");
+    var patBusy = false;
+    setInterval(function () {
+      if (!document.getElementById("screen-home").classList.contains("active") || patBusy) return;
+      homeStage.classList.add("blinking");
+      setTimeout(function () { homeStage.classList.remove("blinking"); }, 160);
+    }, 1000);
+
+    var lofiAudio = null, lofiOn = false;
     function toggleAudio() {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && Ctx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
       lofiOn = !lofiOn;
       document.getElementById("audioToggle").textContent = lofiOn ? "Lofi: On" : "Lofi: Off";
-      clearInterval(chimeTimer);
-      if (lofiOn && audioCtx) {
-        var chord = [523.25, 659.25, 783.99, 987.77], idx = 0;
-        chimeTimer = setInterval(function () {
-          try {
-            var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-            osc.type = "triangle"; osc.frequency.value = chord[idx++ % chord.length];
-            g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.012, audioCtx.currentTime + 0.08);
-            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
-            osc.connect(g).connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.95);
-          } catch (_) {}
-        }, 1800);
+      if (!LOFI_TRACK_URL) return;
+      if (!lofiAudio) {
+        lofiAudio = new Audio(LOFI_TRACK_URL);
+        lofiAudio.loop = true;
       }
+      if (lofiOn) lofiAudio.play().catch(function () {});
+      else lofiAudio.pause();
     }
 
     function playGiggle() {
       try {
         var Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
-        var ctx = audioCtx || new Ctx();
-        if (ctx.state === "suspended") ctx.resume().catch(function () {});
-        var freqs = [580, 740, 680, 880, 960];
-        freqs.forEach(function (f, i) {
+        var ctx = new Ctx();
+        [580, 740, 680, 880, 960].forEach(function (f, i) {
           var t = ctx.currentTime + i * 0.075;
-          var osc = ctx.createOscillator(), g = audioCtx ? audioCtx.createGain() : ctx.createGain();
+          var osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(f * 0.9, t);
           osc.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.06);
@@ -488,30 +525,28 @@
       } catch (_) {}
     }
 
-    var patBusy = false;
     function patBunny() {
       if (patBusy) return;
       patBusy = true;
-      var stage = document.getElementById("homeStage");
       var stars = document.querySelectorAll(".star");
       var toast = document.getElementById("tickleToast");
-      stage.classList.add("pat-bounce");
+      homeStage.classList.remove("blinking");
+      homeStage.classList.add("pat-bounce");
       stars.forEach(function (s) { s.classList.add("boost"); });
       playGiggle();
       toast.classList.add("show");
       setTimeout(function () {
         toast.classList.remove("show");
-        stage.classList.remove("pat-bounce");
+        homeStage.classList.remove("pat-bounce");
         stars.forEach(function (s) { s.classList.remove("boost"); });
         patBusy = false;
         goScreen("screen-menu");
       }, 1500);
     }
-
     function compressImageFile(file, maxSize, cb) {
       var r = new FileReader();
       r.onload = function () {
-        var img= new Image();
+        var img = new Image();
         img.onload = function () {
           var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
           var c = document.createElement("canvas");
@@ -532,9 +567,11 @@
     }
 
     function buildSheetHtml(rec) {
+      var adj = rec.photoAdjust || { scale: 1, x: 0, y: 0 };
+      var style = "display:block; transform:translate(" + adj.x + "%, " + adj.y + "%) scale(" + adj.scale + ");";
       return (
         '<div class="ck-photo-zone" style="pointer-events:none;">' +
-          (rec.photoData ? '<img src="' + rec.photoData + '" style="display:block;" alt="Photo" />' : "") +
+          (rec.photoData ? '<img src="' + rec.photoData + '" style="' + style + '" alt="Photo" />' : "") +
         "</div>" +
         '<div class="ck-text-zone" style="white-space:pre-wrap; overflow:hidden;">' + escapeHtml(rec.body) + "</div>" +
         '<div class="ck-sticker-slot top-right" style="pointer-events:none;">' +
@@ -596,7 +633,6 @@
       canvas.width = 900; canvas.height = 1600;
       var ctx = canvas.getContext("2d");
       var bg = new Image();
-      bg.crossOrigin = "anonymous";
 
       function drawForeground() {
         ctx.fillStyle = "#363934";
@@ -645,10 +681,22 @@
           } else s2Done = true;
           maybeFinish();
         };
+
         if (rec.photoData) {
           var ph = new Image();
           ph.onload = function () {
-            ctx.drawImage(ph, canvas.width * 0.112, canvas.height * 0.142, canvas.width * 0.776, canvas.height * 0.278);
+            var fx = canvas.width * 0.114, fy = canvas.height * 0.143, fw = canvas.width * 0.772, fh = canvas.height * 0.274;
+            var adj = rec.photoAdjust || { scale: 1, x: 0, y: 0 };
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(fx, fy, fw, fh);
+            ctx.clip();
+            var cover = Math.max(fw / ph.width, fh / ph.height) * adj.scale;
+            var dw = ph.width * cover, dh = ph.height * cover;
+            var dx = fx + (fw - dw) / 2 + (fw * adj.x) / 100;
+            var dy = fy + (fh - dh) / 2 + (fh * adj.y) / 100;
+            ctx.drawImage(ph, dx, dy, dw, dh);
+            ctx.restore();
             drawStickers();
           };
           ph.onerror = drawStickers;
@@ -664,7 +712,7 @@
       var all = readStorage("tripotri_clovers", []);
       if (!all.length) { list.innerHTML = '<p style="text-align:center; color:var(--muted);">No CLOVERS yet.</p>'; return; }
       list.innerHTML = all.map(function (item) {
-        return '<div class="clover-item"><div><strong>' + (item.mode === "link" ? "Cloverkin link" : "Direct gift") + '</strong><div style="font-size:12px; color:var(--muted);">To: ' + escapeHtml(item.toName || "—") + ' · From: ' + escapeHtml(item.fromName || "—") + '</div></div><button class="btn btn-ghost" data-id="' + item.id + '" type="button">Open</button></div>';
+        return '<div class="clover-item"><div><strong>' + (item.mode === "link" ? "Tripotri link" : "Direct gift") + '</strong><div style="font-size:12px; color:var(--muted);">To: ' + escapeHtml(item.toName || "—") + ' · From: ' + escapeHtml(item.fromName || "—") + '</div></div><button class="btn btn-ghost" data-id="' + item.id + '" type="button">Open</button></div>';
       }).join("");
       list.querySelectorAll("[data-id]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -675,7 +723,7 @@
     }
 
     document.getElementById("audioToggle").addEventListener("click", toggleAudio);
-    document.getElementById("homeStage").addEventListener("click", patBunny);
+    homeStage.addEventListener("click", patBunny);
 
     document.getElementById("btnGetClover").addEventListener("click", function () {
       if (state.ownerName) document.getElementById("ownerNameInput").value = state.ownerName;
@@ -708,13 +756,13 @@
       if (navigator.share) {
         navigator.share({
           title: "TRIPOTRI — Send me a CLOVER",
-          text: "Here you go sweetie...... Share this link with your Cloverkins.",
+          text: "Here you go sweetie......",
           url: state.generatedUrl
         }).catch(function () {});
       }
     });
 
-    document.getElementById("btnPreviewAsCloverkin").addEventListener("click", function () {
+    document.getElementById("btnPreviewAsRecipient").addEventListener("click", function () {
       state.mode = "link";
       syncLetterNames(state.ownerName || "Friend", "");
       goScreen("screen-letter");
@@ -744,12 +792,58 @@
       var f = e.target.files && e.target.files[0]; if (!f) return;
       compressImageFile(f, 900, function (url) {
         state.photoData = url;
-        var p = document.getElementById("photoPreview"); p.src = url; p.style.display = "block";
+        state.photoAdjust = { scale: 1, x: 0, y: 0 };
+        document.getElementById("photoZoom").value = 1;
+        document.getElementById("photoX").value = 0;
+        document.getElementById("photoY").value = 0;
+        var p = document.getElementById("photoPreview");
+        p.src = url;
+        p.style.display = "block";
+        applyPhotoTransform();
+        document.getElementById("photoAdjustBar").classList.add("show");
       });
     });
 
-    document.getElementById("stickerSlot1").addEventListener("click", function () { state.activeStickerSlot = 1; document.getElementById("stickerInput").click(); });
-    document.getElementById("stickerSlot2").addEventListener("click", function () { state.activeStickerSlot = 2; document.getElementById("stickerInput").click(); });
+    document.getElementById("photoZoom").addEventListener("input", function (e) {
+      state.photoAdjust.scale = parseFloat(e.target.value) || 1;
+      applyPhotoTransform();
+    });
+    document.getElementById("photoX").addEventListener("input", function (e) {
+      state.photoAdjust.x = parseFloat(e.target.value) || 0;
+      applyPhotoTransform();
+    });
+    document.getElementById("photoY").addEventListener("input", function (e) {
+      state.photoAdjust.y = parseFloat(e.target.value) || 0;
+      applyPhotoTransform();
+    });
+    document.getElementById("btnPhotoReset").addEventListener("click", function () {
+      state.photoAdjust = { scale: 1, x: 0, y: 0 };
+      document.getElementById("photoZoom").value = 1;
+      document.getElementById("photoX").value = 0;
+      document.getElementById("photoY").value = 0;
+      applyPhotoTransform();
+    });
+
+    document.getElementById("stickerSlot1").addEventListener("click", function () {
+      state.activeStickerSlot = 1;
+      if (STICKER_COLLECTION.length) {
+        var next = STICKER_COLLECTION[0];
+        state.sticker1 = next;
+        var i1 = document.getElementById("stickerImg1"); i1.src = next; i1.style.display = "block";
+        return;
+      }
+      document.getElementById("stickerInput").click();
+    });
+    document.getElementById("stickerSlot2").addEventListener("click", function () {
+      state.activeStickerSlot = 2;
+      if (STICKER_COLLECTION.length) {
+        var next = STICKER_COLLECTION[STICKER_COLLECTION.length - 1];
+        state.sticker2 = next;
+        var i2 = document.getElementById("stickerImg2"); i2.src = next; i2.style.display = "block";
+        return;
+      }
+      document.getElementById("stickerInput").click();
+    });
     document.getElementById("stickerInput").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
       compressImageFile(f, 320, function (url) {
@@ -765,10 +859,19 @@
 
     document.getElementById("btnSealEnvelope").addEventListener("click", function () {
       var rec = {
-        id: Date.now(), mode: state.mode,
-        toName: state.toName, fromName: state.fromName,
+        id: Date.now(),
+        mode: state.mode,
+        toName: state.toName,
+        fromName: state.fromName,
         body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
-        photoData: state.photoData, sticker1: state.sticker1, sticker2: state.sticker2
+        photoData: state.photoData,
+        photoAdjust: {
+          scale: state.photoAdjust.scale,
+          x: state.photoAdjust.x,
+          y: state.photoAdjust.y
+        },
+        sticker1: state.sticker1,
+        sticker2: state.sticker2
       };
       state.activeRecord = rec;
       var all = readStorage("tripotri_clovers", []);
