@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIPOTRI — New Year Clovers</title>
+  <style>
+    :root {
+      --ivory: #FAF7F0;
+      --ivory-deep: #F2ECE0;
+      --matcha: #6E8266;
+      --matcha-dark: #54664D;
+      --rose: #C8969E;
+      --rose-soft: #F6E9EC;
+      --ink: #2F332D;
+      --muted: #6C7068;
+      --gold: #D4B26A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: "Georgia", "Times New Roman", serif;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background: var(--ivory);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .screen.active { display: flex; }
+
+    .audio-btn {
+      position: fixed; top: 14px; right: 14px; z-index: 60;
+      background: rgba(250, 247, 240, 0.95);
+      border: 1px solid rgba(110, 130, 102, 0.4);
+      color: var(--matcha-dark); border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Home + separate eyes/lid layer */
+    .home-stage {
+      position: relative; width: 100%; aspect-ratio: 3 / 4;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+      border-radius: 20px; background: var(--ivory-deep); overflow: hidden;
+    }
+    .home-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .home-stage.squish .home-img { transform: scale(0.96, 1.04); }
+
+    .eyes-layer {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eyes-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transition: opacity 0.08s ease;
+    }
+    .eyes-layer.blink .eyes-img { opacity: 1; }
+    .lid-fallback {
+      position: absolute; top: 43%; left: 50%; transform: translate(-50%, -50%) scaleY(0);
+      width: 34%; height: 6%; border-radius: 999px;
+      background: var(--ivory-deep); border-bottom: 2px solid var(--ink);
+      transform-origin: center; transition: transform 0.08s ease;
+    }
+    .eyes-layer.blink.use-lid .lid-fallback { transform: translate(-50%, -50%) scaleY(1); }
+
+    .star {
+      position: absolute; width: 14px; height: 14px; pointer-events: none;
+      background: radial-gradient(circle, #FFF7D6 0%, var(--gold) 65%, transparent 100%);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+    .star.s1 { top: 28%; left: 22%; animation-delay: 0s; }
+    .star.s2 { top: 26%; right: 20%; animation-delay: 0.7s; }
+    .star.s3 { bottom: 22%; left: 50%; transform: translateX(-50%); animation-delay: 1.4s; }
+    .star.boost { transform: scale(1.65); filter: brightness(1.4); }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .tickle-toast {
+      position: fixed; top: 22%; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--rose-soft); color: var(--ink); border: 1px solid var(--rose);
+      padding: 8px 16px; border-radius: 999px; font-size: 14px;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 70;
+    }
+    .tickle-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .logo-img { max-width: 210px; height: auto; margin-bottom: 6px; }
+    .girl-img { width: 200px; max-width: 72%; border-radius: 16px; }
+
+    .btn {
+      width: 100%; max-width: 300px; padding: 13px 20px; border-radius: 999px;
+      font-size: 15px; font-family: inherit; cursor: pointer;
+    }
+    .btn-primary { background: var(--matcha); color: var(--ivory); border: none; }
+    .btn-outline { background: var(--rose-soft); color: var(--ink); border: 1.5px solid var(--rose); }
+    .btn-ghost {
+      width: auto; padding: 8px 18px; font-size: 13px;
+      background: transparent; color: var(--muted); border: 1px solid rgba(110, 130, 102, 0.35);
+    }
+
+    .unicorn-card {
+      width: 100%; background: var(--rose-soft); border: 1px solid rgba(200, 150, 158, 0.5);
+      border-radius: 24px; padding: 26px 20px; text-align: center;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .badge {
+      align-self: center; background: var(--ivory); color: var(--matcha-dark);
+      border: 1px solid var(--matcha); padding: 5px 14px; border-radius: 999px; font-size: 12px;
+    }
+    .input-pill {
+      width: 100%; padding: 13px 18px; border-radius: 999px;
+      border: 1.5px solid var(--matcha); background: var(--ivory); font-size: 15px; text-align: center;
+    }
+
+    .letter-sheet {
+      width: 100%; background: #FFFDF8; border: 1px solid rgba(110, 130, 102, 0.25);
+      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .photo-slot {
+      width: 100%; aspect-ratio: 16 / 9; background: var(--ivory-deep);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer;
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .letter-textarea {
+      width: 100%; min-height: 160px; border: none; background: transparent;
+      resize: vertical; font-family: inherit; font-size: 15px; line-height: 1.75; outline: none;
+    }
+    .sticker-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .sticker-slot {
+      min-height: 60px; border-radius: 12px; background: var(--ivory);
+      border: 1px dashed rgba(110, 130, 102, 0.4);
+      display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer;
+    }
+    .signoff {
+      display: flex; justify-content: space-between; font-style: italic; font-size: 14px;
+      color: var(--muted); padding-top: 8px; border-top: 1px solid rgba(110, 130, 102, 0.18);
+    }
+
+    .envelope-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+    .env-card {
+      background: var(--ivory-deep); border: 1.5px solid transparent; border-radius: 14px;
+      padding: 8px; cursor: pointer; text-align: center; font-size: 11px;
+    }
+    .env-card.selected { border-color: var(--matcha); background: #EAE4D7; }
+    .env-card img { width: 100%; height: 70px; object-fit: cover; border-radius: 10px; }
+
+    .stage-box { width: 100%; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .stage-env { width: 230px; border-radius: 16px; cursor: pointer; transition: transform 0.6s ease, opacity 0.5s ease; }
+    .stage-env.opened { transform: translateY(-20px) scale(0.88); opacity: 0.25; }
+    .extracted-preview { display: none; width: 100%; cursor: pointer; }
+    .extracted-preview.show { display: block; }
+
+    .fullscreen-overlay {
+      display: none; position: fixed; inset: 0; background: var(--ivory);
+      z-index: 100; padding: 20px; overflow-y: auto; flex-direction: column; gap: 14px;
+    }
+    .fullscreen-overlay.open { display: flex; }
+    .action-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .clover-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .clover-item {
+      background: #FFFDF8; border: 1px solid rgba(110, 130, 102, 0.25); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <button class="audio-btn" id="audioToggle" type="button">Lofi: Off</button>
+  <div class="tickle-toast" id="tickleToast">Hehe, That Tickles!</div>
+
+  <main class="app">
+    <section class="screen active" id="screen-home">
+      <div class="home-stage" id="homeStage">
+        <img id="homeMascot" class="home-img" alt="Bunny mascot" />
+        <div class="eyes-layer use-lid" id="eyesLayer">
+          <img id="eyesClosedImg" class="eyes-img" alt="" />
+          <span class="lid-fallback"></span>
+        </div>
+        <span class="star s1"></span>
+        <span class="star s2"></span>
+        <span class="star s3"></span>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-menu">
+      <img id="menuLogo" class="logo-img" alt="TRIPOTRI" />
+      <img id="menuGirl" class="girl-img" alt="Clover Girl" />
+      <button class="btn btn-primary" id="btnGetClover" type="button">Get my CLOVER</button>
+      <button class="btn btn-outline" id="btnGiveClover" type="button">Give someone CLOVER</button>
+      <button class="btn btn-ghost" id="btnMyClovers" type="button">My CLOVERS</button>
+    </section>
+
+    <section class="screen" id="screen-name">
+      <img id="nameLogo" class="logo-img" alt="TRIPOTRI" />
+      <div class="unicorn-card">
+        <span class="badge">OH UNICORN!</span>
+        <p style="font-size: 16px;">your name, please...</p>
+        <input id="ownerNameInput" class="input-pill" type="text" placeholder="Type your name" maxlength="32" />
+        <button class="btn btn-primary" id="btnSubmitName" type="button">Continue</button>
+      </div>
+      <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
+    </section>
+
+    <section class="screen" id="screen-letter">
+      <div class="letter-sheet">
+        <div class="photo-slot" id="photoSlot">
+          <span id="photoPlaceholder" style="font-size:13px; color:var(--muted);">+ Add image</span>
+          <img id="photoPreview" style="display:none;" alt="Uploaded letter photo" />
+        </div>
+        <input id="photoInput" type="file" accept="image/*" hidden />
+        <textarea id="letterBody" class="letter-textarea" placeholder="Write your New Year letter..."></textarea>
+        <div class="sticker-row">
+          <div class="sticker-slot" id="sticker1">🍀</div>
+          <div class="sticker-slot" id="sticker2">✨</div>
+        </div>
+        <div class="signoff">
+          <span id="toLabel">To: —</span>
+          <span id="fromLabel">From: —</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnSealEnvelope" type="button">Seal & Choose Envelope</button>
+      <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
+    </section>
+
+    <section class="screen" id="screen-envelope">
+      <div class="envelope-grid" id="envelopeGrid"></div>
+      <div class="stage-box">
+        <img id="stageEnvelope" class="stage-env" alt="Selected Envelope" />
+        <p id="envHint" style="font-size:13px; color:var(--muted);">Tap the envelope to open</p>
+        <div class="letter-sheet extracted-preview" id="extractedLetter"></div>
+      </div>
+      <button class="btn btn-ghost" data-go="screen-menu" type="button">Back to Menu</button>
+    </section>
+
+    <section class="screen" id="screen-my">
+      <h2 style="font-size:18px; color:var(--matcha-dark);">My CLOVERS</h2>
+      <div class="filter-row">
+        <button class="btn btn-ghost" data-filter="all" type="button">All</button>
+        <button class="btn btn-ghost" data-filter="link" type="button">From my link</button>
+        <button class="btn btn-ghost" data-filter="direct" type="button">Direct gifts</button>
+      </div>
+      <div class="clover-list" id="cloverList"></div>
+      <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
+    </section>
+  </main>
+
+  <div class="fullscreen-overlay" id="fullscreenOverlay">
+    <div class="letter-sheet" id="fullscreenSheet"></div>
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btnShare" style="width:auto;" type="button">Share</button>
+      <button class="btn btn-outline" id="btnSaveImg" style="width:auto;" type="button">Save Image</button>
+      <button class="btn btn-ghost" id="btnCloseFull" type="button">Close</button>
+    </div>
+  </div>
+
+  <script>
+    var LOCK_ENABLED = false;
+    var UNLOCK_DATE = new Date("2026-12-31T00:00:00");
+
+    var ASSETS = {
+      mascot: "./33225.png",
+      eyesClosed: "", // optional separate closed-eyes image path
+      logo: "./33191_2.png",
+      girl: "./33227.png",
+      envelopes: [
+        { id: "kraft", label: "Kraft Lace", src: "./33250.jpg" },
+        { id: "ribbon", label: "Blush Ribbon", src: "./33251.jpg" },
+        { id: "rhinestone", label: "Rhinestone", src: "./33253.jpg" }
+      ]
+    };
+
+    var STICKERS = ["🍀", "✨", "🌙", "🌸", "💌", "🕊️"];
+    var mem = {};
+
+    function readStorage(k, fallback) {
+      try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fallback; }
+      catch (_) { return k in mem ? mem[k] : fallback; }
+    }
+    function writeStorage(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); }
+      catch (_) { mem[k] = v; }
+    }
+
+    var state = {
+      mode: "link", filter: "all",
+      ownerName: readStorage("tripotri_owner", ""),
+      photoData: "", sticker1: "🍀", sticker2: "✨",
+      envelopeIndex: 0, activeRecord: null
+    };
+
+    function setSrcSafe(img, url) {
+      img.addEventListener("error", function () { img.style.opacity = "0"; }, { once: true });
+      img.addEventListener("load", function () { img.style.opacity = "1"; }, { once: true });
+      img.src = url;
+    }
+
+    function initAssets() {
+      setSrcSafe(document.getElementById("homeMascot"), ASSETS.mascot);
+      setSrcSafe(document.getElementById("menuLogo"), ASSETS.logo);
+      setSrcSafe(document.getElementById("nameLogo"), ASSETS.logo);
+      setSrcSafe(document.getElementById("menuGirl"), ASSETS.girl);
+
+      var eyesLayer = document.getElementById("eyesLayer");
+      var eyesImg = document.getElementById("eyesClosedImg");
+      if (ASSETS.eyesClosed) {
+        eyesLayer.classList.remove("use-lid");
+        eyesImg.addEventListener("load", function () { eyesLayer.classList.remove("use-lid"); }, { once: true });
+        eyesImg.addEventListener("error", function () { eyesLayer.classList.add("use-lid"); }, { once: true });
+        eyesImg.src = ASSETS.eyesClosed;
+      }
+    }
+
+    function goScreen(id) {
+      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function triggerBlink(durationMs) {
+      var layer = document.getElementById("eyesLayer");
+      if (!layer) return;
+      layer.classList.add("blink");
+      setTimeout(function () { layer.classList.remove("blink"); }, durationMs || 160);
+    }
+
+    setInterval(function () {
+      if (document.getElementById("screen-home").classList.contains("active")) triggerBlink(150);
+    }, 3000);
+
+    var audioCtx = null, lofiTimer = null, lofiOn = false;
+    function toggleAudio() {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && Ctx) audioCtx = new Ctx();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      lofiOn = !lofiOn;
+      document.getElementById("audioToggle").textContent = lofiOn ? "Lofi: On" : "Lofi: Off";
+      clearInterval(lofiTimer);
+      if (lofiOn && audioCtx) {
+        var notes = [261.63, 329.63, 392.0, 493.88], i = 0;
+        lofiTimer = setInterval(function () {
+          try {
+            var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = "sine"; osc.frequency.value = notes[i++ % notes.length];
+            g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.02, audioCtx.currentTime + 0.25);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+            osc.connect(g).connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 1.45);
+          } catch (_) {}
+        }, 1500);
+      }
+    }
+
+    function playGiggle() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = audioCtx || new Ctx();
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        [520, 640, 760].forEach(function (f, idx) {
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = "triangle"; osc.frequency.value = f;
+          g.gain.setValueAtTime(0.03, ctx.currentTime + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.08 + 0.14);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08); osc.stop(ctx.currentTime + idx * 0.08 + 0.15);
+        });
+      } catch (_) {}
+    }
+
+    var patBusy = false;
+    function patBunny() {
+      if (patBusy) return;
+      patBusy = true;
+      var stage = document.getElementById("homeStage");
+      var stars = document.querySelectorAll(".star");
+      var toast = document.getElementById("tickleToast");
+      stage.classList.add("squish");
+      stars.forEach(function (s) { s.classList.add("boost"); });
+      triggerBlink(520);
+      playGiggle();
+      setTimeout(function () { toast.classList.add("show"); }, 50);
+      setTimeout(function () {
+        toast.classList.remove("show");
+        stage.classList.remove("squish");
+        stars.forEach(function (s) { s.classList.remove("boost"); });
+        patBusy = false;
+        goScreen("screen-menu");
+      }, 1500);
+    }
+
+    function openComposer(mode) {
+      state.mode = mode;
+      var sender = state.ownerName || "You";
+      document.getElementById("toLabel").textContent = mode === "link" ? "To: " + sender : "To: Someone Special";
+      document.getElementById("fromLabel").textContent = mode === "link" ? "From: A New Year Clover" : "From: " + sender;
+      goScreen("screen-letter");
+    }
+
+    function cycleSticker(slot) {
+      var key = slot === 1 ? "sticker1" : "sticker2";
+      state[key] = STICKERS[(STICKERS.indexOf(state[key]) + 1) % STICKERS.length];
+      document.getElementById("sticker" + slot).textContent = state[key];
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    function renderLetterMarkup(rec) {
+      return (
+        (rec.photoData ? '<div class="photo-slot"><img src="' + rec.photoData + '" alt="Letter photo" /></div>' : "") +
+        '<p style="white-space:pre-wrap; line-height:1.8; font-size:16px;">' + escapeHtml(rec.body) + "</p>" +
+        '<div class="sticker-row"><div class="sticker-slot" style="border-style:solid;">' + rec.sticker1 + '</div><div class="sticker-slot" style="border-style:solid;">' + rec.sticker2 + "</div></div>" +
+        '<div class="signoff"><span>' + escapeHtml(rec.to) + "</span><span>" + escapeHtml(rec.from) + "</span></div>"
+      );
+    }
+
+    function buildEnvelopeGrid() {
+      var grid = document.getElementById("envelopeGrid");
+      grid.innerHTML = "";
+      ASSETS.envelopes.forEach(function (env, idx) {
+        var card = document.createElement("div");
+        card.className = "env-card" + (idx === state.envelopeIndex ? " selected" : "");
+        var img = document.createElement("img");
+        img.alt = env.label;
+        setSrcSafe(img, env.src);
+        var label = document.createElement("div");
+        label.textContent = env.label;
+        card.append(img, label);
+        card.addEventListener("click", function () {
+          state.envelopeIndex = idx;
+          buildEnvelopeGrid();
+          syncStageEnvelope();
+        });
+        grid.appendChild(card);
+      });
+      syncStageEnvelope();
+    }
+
+    function syncStageEnvelope() {
+      var stage = document.getElementById("stageEnvelope");
+      setSrcSafe(stage, ASSETS.envelopes[state.envelopeIndex].src);
+      stage.classList.remove("opened");
+      var preview = document.getElementById("extractedLetter");
+      preview.classList.remove("show");
+      preview.innerHTML = "";
+      document.getElementById("envHint").textContent = "Tap the envelope to open";
+    }
+
+    function openEnvelope() {
+      if (LOCK_ENABLED && new Date() < UNLOCK_DATE) { alert("Opens on December 31, 2026."); return; }
+      var rec = state.activeRecord || {
+        to: document.getElementById("toLabel").textContent,
+        from: document.getElementById("fromLabel").textContent,
+        body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
+        photoData: state.photoData, sticker1: state.sticker1, sticker2: state.sticker2
+      };
+      document.getElementById("stageEnvelope").classList.add("opened");
+      document.getElementById("envHint").textContent = "Tap the letter to read full screen";
+      var preview = document.getElementById("extractedLetter");
+      preview.innerHTML = renderLetterMarkup(rec);
+      preview.classList.add("show");
+    }
+
+    function openFullscreen(recOverride) {
+      var rec = recOverride || state.activeRecord || {
+        to: document.getElementById("toLabel").textContent,
+        from: document.getElementById("fromLabel").textContent,
+        body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
+        photoData: state.photoData, sticker1: state.sticker1, sticker2: state.sticker2
+      };
+      state.activeRecord = rec;
+      document.getElementById("fullscreenSheet").innerHTML = renderLetterMarkup(rec);
+      document.getElementById("fullscreenOverlay").classList.add("open");
+    }
+
+    function exportLetterPng(rec) {
+      var canvas = document.createElement("canvas");
+      canvas.width = 900; canvas.height = 1350;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFDF8"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(110, 130, 102, 0.35)"; ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+      var y = 84;
+      function drawRest() {
+        ctx.fillStyle = "#2F332D"; ctx.font = "28px Georgia, serif";
+        String(rec.body || "").split("\n").forEach(function (line) {
+          var words = line.split(" "), cur = "";
+          for (var i = 0; i < words.length; i++) {
+            var test = cur ? cur + " " + words[i] : words[i];
+            if (ctx.measureText(test).width > canvas.width - 160) { ctx.fillText(cur, 80, y); y += 42; cur = words[i]; }
+            else cur = test;
+          }
+          if (cur) { ctx.fillText(cur, 80, y); y += 42; }
+          y += 10;
+        });
+        ctx.font = "54px serif";
+        ctx.fillText(rec.sticker1 || "🍀", 160, canvas.height - 170);
+        ctx.fillText(rec.sticker2 || "✨", canvas.width - 220, canvas.height - 170);
+        ctx.fillStyle = "#6C7068"; ctx.font = "italic 24px Georgia, serif";
+        ctx.fillText(rec.to || "To: —", 80, canvas.height - 84);
+        var fromTxt = rec.from || "From: —";
+        ctx.fillText(fromTxt, canvas.width - 80 - ctx.measureText(fromTxt).width, canvas.height - 84);
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], "tripotri-clover.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "TRIPOTRI Clover" }).catch(function () {});
+            return;
+          }
+          var url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = "tripotri-clover.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }, "image/png");
+      }
+      if (rec.photoData) {
+        var ph = new Image();
+        ph.onload = function () {
+          var w = canvas.width - 160, h = Math.round(w * 9 / 16);
+          ctx.drawImage(ph, 80, y, w, h); y += h + 56; drawRest();
+        };
+        ph.onerror = drawRest; ph.src = rec.photoData;
+      } else drawRest();
+    }
+
+    function renderMyClovers() {
+      var list = document.getElementById("cloverList");
+      var all = readStorage("tripotri_clovers", []);
+      var items = state.filter === "all" ? all : all.filter(function (x) { return x.mode === state.filter; });
+      if (!items.length) { list.innerHTML = '<p style="text-align:center; color:var(--muted); font-size:14px;">No CLOVERS here yet.</p>'; return; }
+      list.innerHTML = items.map(function (item) {
+        return '<div class="clover-item"><div><strong>' + (item.mode === "link" ? "From my link" : "Direct gift") + '</strong><div style="color:var(--muted); font-size:12px;">' + escapeHtml(item.to) + ' · ' + escapeHtml(item.from) + '</div></div><div style="display:flex; gap:8px; align-items:center;"><span>' + item.sticker1 + '</span><button class="btn btn-ghost" data-open-id="' + item.id + '" type="button">Open</button></div></div>';
+      }).join("");
+      list.querySelectorAll("[data-open-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var found = all.find(function (x) { return String(x.id) === btn.dataset.openId; });
+          if (found) openFullscreen(found);
+        });
+        });
+    }
+
+    initAssets();
+    document.getElementById("audioToggle").addEventListener("click", toggleAudio);
+    document.getElementById("homeStage").addEventListener("click", patBunny);
+    document.getElementById("btnGetClover").addEventListener("click", function () { goScreen("screen-name"); });
+    document.getElementById("btnGiveClover").addEventListener("click", function () { openComposer("direct"); });
+    document.getElementById("btnMyClovers").addEventListener("click", function () { renderMyClovers(); goScreen("screen-my"); });
+    document.getElementById("btnSubmitName").addEventListener("click", function () {
+      var name = document.getElementById("ownerNameInput").value.trim() || "Friend";
+      state.ownerName = name; writeStorage("tripotri_owner", name); openComposer("link");
+    });
+    document.getElementById("photoSlot").addEventListener("click", function () { document.getElementById("photoInput").click(); });
+    document.getElementById("photoInput").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, 900 / img.width);
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          state.photoData = c.toDataURL("image/jpeg", 0.82);
+          var p = document.getElementById("photoPreview"); p.src = state.photoData; p.style.display = "block";
+          document.getElementById("photoPlaceholder").style.display = "none";
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById("sticker1").addEventListener("click", function () { cycleSticker(1); });
+    document.getElementById("sticker2").addEventListener("click", function () { cycleSticker(2); });
+    document.getElementById("btnSealEnvelope").addEventListener("click", function () {
+      var rec = {
+        id: Date.now(), mode: state.mode,
+        to: document.getElementById("toLabel").textContent,
+        from: document.getElementById("fromLabel").textContent,
+        body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
+        photoData: state.photoData, sticker1: state.sticker1, sticker2: state.sticker2,
+        envelopeIndex: state.envelopeIndex
+      };
+      state.activeRecord = rec;
+      var existing = readStorage("tripotri_clovers", []);
+      existing.unshift(rec);
+      writeStorage("tripotri_clovers", existing);
+      buildEnvelopeGrid();
+      goScreen("screen-envelope");
+    });
+    document.getElementById("stageEnvelope").addEventListener("click", openEnvelope);
+    document.getElementById("extractedLetter").addEventListener("click", function () { openFullscreen(); });
+    document.getElementById("btnCloseFull").addEventListener("click", function () { document.getElementById("fullscreenOverlay").classList.remove("open"); });
+    document.getElementById("btnSaveImg").addEventListener("click", function () {
+      exportLetterPng(state.activeRecord || {
+        to: document.getElementById("toLabel").textContent,
+        from: document.getElementById("fromLabel").textContent,
+        body: document.getElementById("letterBody").value.trim() || "Wishing you a calm, bright New Year.",
+        photoData: state.photoData, sticker1: state.sticker1, sticker2: state.sticker2
+      });
+    });
+    document.getElementById("btnShare").addEventListener("click", function () {
+      var rec = state.activeRecord;
+      var text = rec ? rec.to + "\n" + rec.body + "\n" + rec.from : "TRIPOTRI Clover";
+      if (navigator.share) navigator.share({ title: "TRIPOTRI Clover", text: text }).catch(function () {});
+    });
+    document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { goScreen(b.dataset.go); }); });
+    document.querySelectorAll("[data-filter]").forEach(function (b) {
+      b.addEventListener("click", function () { state.filter = b.dataset.filter; renderMyClovers(); });
+    });
+  </script>
+</body>
+</html>
