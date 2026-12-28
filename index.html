@@ -761,14 +761,14 @@
             });
           }
 
-          if (btnDone) {
+                  if (btnDone) {
             btnDone.addEventListener("click", function (ev) {
               ev.stopPropagation();
               letterStage = "closed";
-              box.classList.remove("peek", "expanded");
+              box.classList.remove("peek", "expanded", "show");
               box.style.display = "none";
               stage.classList.remove("env-blurred", "opened");
-              if (typeof showScreen === "function") showScreen("screen-menu");
+              goScreen("screen-menu");
             });
           }
 
@@ -780,14 +780,12 @@
                 navigator.clipboard.writeText(baseUrl).catch(function () {});
               }
               letterStage = "closed";
-              box.classList.remove("peek", "expanded");
+              box.classList.remove("peek", "expanded", "show");
               box.style.display = "none";
               stage.classList.remove("env-blurred", "opened");
-              if (typeof showScreen === "function") {
-                showScreen("screen-home");
-              }
+              goScreen("screen-home");
             });
-          }
+          }  
         }
       }
 
@@ -810,20 +808,6 @@
         renderLetterContent(rec, true);
       });
     })();
-
-            var photoHtml = rec.photoData
-        ? '<img src="' + rec.photoData + '" alt="Letter photo" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;" />'
-        : "";
-      var stickersHtml = '<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">' +
-        (rec.stickerPaw ? '<img src="' + rec.stickerPaw + '" alt="Sticker 1" style="width:54px;height:54px;object-fit:contain;" />' : "") +
-        (rec.stickerCat ? '<img src="' + rec.stickerCat + '" alt="Sticker 2" style="width:54px;height:54px;object-fit:contain;" />' : "") +
-        "</div>";
-      box.innerHTML =
-        photoHtml +
-        '<p style="font-size:14px;line-height:1.7;">' + rec.body + "</p>" +
-        stickersHtml +
-        '<p style="font-family:\'Indie Flower\',cursive;font-size:18px;">To: ' + rec.toName + " | From: " + rec.fromName + "</p>";
-    });
 
     document.getElementById("btnMyClovers").addEventListener("click", function () {
       var list = document.getElementById("cloverList");
