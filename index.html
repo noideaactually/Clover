@@ -470,6 +470,51 @@
       stickerPaw: "", stickerCat: "", activeStickerKey: "paw",
       selectedEnv: ENVELOPES[0], activeRecord: null
     };
+        var SUPABASE_URL = "https://peffqdhzgolgmyrkvwyp.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_EkG02buLdnTxsfQRp3tFzA_FSVkQhAq";
+
+    function getOrCreateMyBoxId(ownerName) {
+      var existing = readStorage("tripotri_box_id", "");
+      if (existing) return existing;
+      var slug = (ownerName || "clover").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 14);
+      var rand = Math.random().toString(36).slice(2, 7);
+      var boxId = (slug || "clover") + "-" + rand;
+      writeStorage("tripotri_box_id", boxId);
+      return boxId;
+    }
+
+    async function sendCloverToBox(boxId, rec) {
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf("sb_publishable_") !== 0 && SUPABASE_ANON_KEY.indexOf("eyJ") !== 0) return;
+      var res = await fetch(SUPABASE_URL + "/rest/v1/clovers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          box_id: boxId,
+          to_name: rec.toName || "Friend",
+          from_name: rec.fromName || "A Cloverkin",
+          body: rec.body || "",
+          envelope_id: (state.selectedEnv && state.selectedEnv.id) || "kraft"
+        })
+      });
+      if (!res.ok) throw new Error("Failed to save clover");
+    }
+
+    async function fetchCloversForBox(boxId) {
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf("sb_publishable_") !== 0 && SUPABASE_ANON_KEY.indexOf("eyJ") !== 0) return [];
+      var url = SUPABASE_URL + "/rest/v1/clovers?box_id=eq." + encodeURIComponent(boxId) + "&order=created_at.desc";
+      var res = await fetch(url, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY
+        }
+      });
+      if (!res.ok) return [];
+      return await res.json();
+    }
+
 
     var lofiAudio = new Audio(LOFI_TRACK_URL);
     lofiAudio.loop = true;
