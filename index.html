@@ -857,9 +857,10 @@
       });
     })();
 
-     document.getElementById("btnMyClovers").addEventListener("click", function () {
+         document.getElementById("btnMyClovers").addEventListener("click", function () {
       var list = document.getElementById("cloverList");
-      var localAll = readStorage("tripotri_clovers", []);
+      list.innerHTML = '<div class="clover-item">Loading CLOVERS...</div>';
+      goScreen("screen-my");
 
       function renderClovers(items) {
         list.innerHTML = items.length ? "" : '<div class="clover-item">No saved CLOVERS yet.</div>';
@@ -876,12 +877,12 @@
         });
       }
 
-      renderClovers(localAll);
-      goScreen("screen-my");
-
       var myBoxId = getOrCreateMyBoxId(state.ownerName);
       fetchCloversForBox(myBoxId).then(function (remoteRows) {
-        if (!remoteRows || !remoteRows.length) return;
+        if (!remoteRows || !remoteRows.length) {
+          renderClovers([]);
+          return;
+        }
         var seen = {};
         var merged = [];
         remoteRows.forEach(function (row) {
@@ -892,14 +893,10 @@
           if (key) seen[key] = true;
           merged.push(payload);
         });
-        localAll.forEach(function (item) {
-          var key = item && item.id;
-          if (key && seen[key]) return;
-          if (key) seen[key] = true;
-          merged.push(item);
-        });
         renderClovers(merged.slice(0, 20));
-      }).catch(function () {});
+      }).catch(function () {
+        list.innerHTML = '<div class="clover-item">Could not load CLOVERS right now.</div>';
+      });
     });
 
     document.getElementById("btnCloseFull").addEventListener("click", function () {
