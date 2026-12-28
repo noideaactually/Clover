@@ -244,6 +244,94 @@
       background: #FFFDF8; border: 1px solid rgba(110, 130, 102, 0.25); border-radius: 14px;
       padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px;
     }
+    .ck-envelope-stage-wrap {
+  position: relative;
+}
+
+#stageEnvelope {
+  transition: filter 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transform-origin: center center;
+}
+
+#stageEnvelope.env-blurred {
+  filter: blur(7px);
+  transform: scale(0.92) translateY(8px);
+  opacity: 0.55;
+  pointer-events: auto;
+}
+
+#extractedLetter {
+  display: none;
+  opacity: 0;
+  transition: all 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#extractedLetter.peek {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(88%, 340px);
+  max-height: 76%;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(0.94);
+  opacity: 1;
+  z-index: 20;
+  background: #fdfbf7;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 16px 40px rgba(34, 42, 36, 0.18);
+  border: 1px solid rgba(116, 145, 118, 0.25);
+  cursor: pointer;
+}
+
+#extractedLetter.expanded {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  transform: none;
+  opacity: 1;
+  z-index: 999;
+  border-radius: 0;
+  padding: 24px 20px 36px;
+  background: #fbf8f2;
+  cursor: default;
+}
+
+.ck-letter-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.ck-btn-done {
+  flex: 1;
+  min-width: 110px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(76, 108, 82, 0.25);
+  background: #eef4ec;
+  color: #263829;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ck-btn-get-clover {
+  flex: 1.4;
+  min-width: 150px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #5c7d63;
+  color: #fffaf5;
+  font-weight: 600;
+  cursor: pointer;
+}
   </style>
 </head>
 <body>
@@ -330,7 +418,7 @@
 
     <section class="screen" id="screen-envelope">
       <div class="envelope-grid" id="envelopeGrid"></div>
-      <div class="stage-box">
+      <div class="stage-box ck-envelope-stage-wrap">
         <img id="stageEnvelope" class="stage-env" alt="Selected Envelope" />
         <p id="envHint" style="font-size:13px; color:var(--muted);">Tap the envelope to open</p>
         <div class="cloverkin-sheet extracted-preview" id="extractedLetter"></div>
@@ -606,11 +694,123 @@
       goScreen("screen-envelope");
     });
 
-    document.getElementById("stageEnvelope").addEventListener("click", function () {
-      document.getElementById("stageEnvelope").classList.add("opened");
-      var rec = state.activeRecord;
-      if (!rec) return;
+        (function setupEnvelopePeekFlow() {
+      var stage = document.getElementById("stageEnvelope");
       var box = document.getElementById("extractedLetter");
+      if (!stage || !box) return;
+
+      var letterStage = "closed"; // "closed" | "peek" | "expanded"
+
+      function getCurrentRecord() {
+        var list = [];
+        try {
+          list = JSON.parse(localStorage.getItem("tripotri_letters") || "[]");
+        } catch (e) {}
+        return (typeof state !== "undefined" && state && (state.activeRecord || state.lastSealedLetter)) || (list && list[0]) || {
+          body: (document.getElementById("letterBody") && document.getElementById("letterBody").value) || "",
+          toName: (typeof state !== "undefined" && state && state.toName) || "Friend",
+          fromName: (typeof state !== "undefined" && state && state.fromName) || "A Cloverkin",
+          photoData: (typeof state !== "undefined" && state && state.photoData) || "",
+          stickerPaw: (typeof state !== "undefined" && state && state.stickerPaw) || "",
+          stickerCat: (typeof state !== "undefined" && state && state.stickerCat) || ""
+        };
+      }
+
+      function renderLetterContent(rec, isExpanded) {
+        var photoHtml = rec.photoData
+          ? '<img src="' + rec.photoData + '" alt="Letter photo" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:12px;" />'
+          : "";
+
+        var stickersHtml =
+          '<div style="display:flex;gap:10px;align-items:center;margin-top:10px;">' +
+            (rec.stickerPaw ? '<img src="' + rec.stickerPaw + '" alt="Sticker 1" style="width:52px;height:52px;object-fit:contain;" />' : "") +
+            (rec.stickerCat ? '<img src="' + rec.stickerCat + '" alt="Sticker 2" style="width:52px;height:52px;object-fit:contain;" />' : "") +
+          "</div>";
+
+        var actionsHtml = isExpanded
+          ? '<div class="ck-letter-actions">' +
+              '<button type="button" id="btnSenderDone" class="ck-btn-done">Done</button>' +
+              '<button type="button" id="btnSenderGetClover" class="ck-btn-get-clover">Get my CLOVER</button>' +
+            "</div>"
+          : '<p style="font-size:12px;opacity:0.65;margin-top:10px;text-align:center;">Tap to open full screen</p>';
+
+        box.innerHTML =
+          '<div style="max-width:520px;margin:0 auto;">' +
+            (isExpanded
+              ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" id="btnCollapseLetter" class="ck-btn-done" style="flex:0 0 auto;padding:6px 12px;">Back</button></div>'
+              : "") +
+            photoHtml +
+            '<p style="font-size:15px;line-height:1.75;white-space:pre-wrap;margin:0;">' + (rec.body || "") + "</p>" +
+            stickersHtml +
+            '<p style="font-family:\'Indie Flower\',cursive;font-size:19px;margin-top:14px;">To: ' + (rec.toName || "Friend") + " | From: " + (rec.fromName || "A Cloverkin") + "</p>" +
+            actionsHtml +
+          "</div>";
+
+        if (isExpanded) {
+          var btnBack = document.getElementById("btnCollapseLetter");
+          var btnDone = document.getElementById("btnSenderDone");
+          var btnGet = document.getElementById("btnSenderGetClover");
+
+          if (btnBack) {
+            btnBack.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              letterStage = "peek";
+              box.classList.remove("expanded");
+              box.classList.add("peek");
+              renderLetterContent(rec, false);
+            });
+          }
+
+          if (btnDone) {
+            btnDone.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              letterStage = "closed";
+              box.classList.remove("peek", "expanded");
+              box.style.display = "none";
+              stage.classList.remove("env-blurred", "opened");
+              if (typeof showScreen === "function") showScreen("screen-menu");
+            });
+          }
+
+          if (btnGet) {
+            btnGet.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              var baseUrl = window.location.origin + window.location.pathname;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(baseUrl).catch(function () {});
+              }
+              letterStage = "closed";
+              box.classList.remove("peek", "expanded");
+              box.style.display = "none";
+              stage.classList.remove("env-blurred", "opened");
+              if (typeof showScreen === "function") {
+                showScreen("screen-home");
+              }
+            });
+          }
+        }
+      }
+
+      stage.addEventListener("click", function () {
+        var rec = getCurrentRecord();
+        stage.classList.add("opened", "env-blurred");
+        letterStage = "peek";
+        box.classList.remove("expanded");
+        box.classList.add("peek", "show");
+        box.style.display = "block";
+        renderLetterContent(rec, false);
+      });
+
+      box.addEventListener("click", function () {
+        if (letterStage !== "peek") return;
+        var rec = getCurrentRecord();
+        letterStage = "expanded";
+        box.classList.remove("peek");
+        box.classList.add("expanded", "show");
+        renderLetterContent(rec, true);
+      });
+    })();
+
             var photoHtml = rec.photoData
         ? '<img src="' + rec.photoData + '" alt="Letter photo" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;" />'
         : "";
