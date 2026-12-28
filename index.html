@@ -311,10 +311,10 @@
               <span class="ck-sign-label">To:</span>
               <span class="ck-sign-val" id="nameToDisplay"></span>
             </div>
-            <div class="ck-sign-row">
+                        <div class="ck-sign-row">
               <span class="ck-sign-label">From:</span>
-              <span class="ck-sign-val" id="nameFromDisplay"></span>
-            </div>
+              <input id="nameFromInput" class="ck-sign-val" type="text" placeholder="Your name" maxlength="28" style="border:none;background:transparent;outline:none;width:100%;" />
+                        </div>
           </div>
           <div class="ck-sticker-slot" id="stickerSlotCat" title="Sticker slot">
             <div class="ck-stk-label" style="text-align:center;"><div style="font-size:16px;">+</div>Sticker</div>
@@ -535,6 +535,32 @@
       reader.onload = function () { applyStickerData(state.activeStickerKey, reader.result); };
       reader.readAsDataURL(f);
     });
+        var photoSlot = document.getElementById("photoSlot");
+    var photoInput = document.getElementById("photoInput");
+    var photoPreview = document.getElementById("photoPreview");
+    var photoPlaceholder = document.getElementById("photoPlaceholder");
+
+    if (photoSlot && photoInput) {
+      photoSlot.addEventListener("click", function () {
+        photoInput.value = "";
+        photoInput.click();
+      });
+
+      photoInput.addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          state.photoData = reader.result;
+          if (photoPreview) {
+            photoPreview.src = reader.result;
+            photoPreview.style.display = "block";
+          }
+          if (photoPlaceholder) photoPlaceholder.style.display = "none";
+        };
+        reader.readAsDataURL(f);
+      });
+    }
 
     function buildEnvelopeGrid() {
       var grid = document.getElementById("envelopeGrid");
@@ -561,7 +587,12 @@
       var rec = {
         id: Date.now(),
         toName: state.toName || state.ownerName || "Friend",
-        fromName: state.fromName || "A Cloverkin",
+                fromName: (function () {
+          var el = document.getElementById("nameFromInput");
+          var val = el ? el.value.trim() : "";
+          if (val) state.fromName = val;
+          return state.fromName || "A Cloverkin";
+        })(),
         body: (bodyEl && bodyEl.value.trim()) || "Wishing you a calm, bright New Year.",
         photoData: state.photoData,
         stickerPaw: state.stickerPaw,
@@ -580,8 +611,18 @@
       var rec = state.activeRecord;
       if (!rec) return;
       var box = document.getElementById("extractedLetter");
-      box.innerHTML = '<p style="font-size:14px;line-height:1.7;">' + rec.body + '</p><p style="font-family:\'Indie Flower\',cursive;font-size:18px;">To: ' + rec.toName + ' | From: ' + rec.fromName + '</p>';
-      box.classList.add("show");
+            var photoHtml = rec.photoData
+        ? '<img src="' + rec.photoData + '" alt="Letter photo" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;" />'
+        : "";
+      var stickersHtml = '<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">' +
+        (rec.stickerPaw ? '<img src="' + rec.stickerPaw + '" alt="Sticker 1" style="width:54px;height:54px;object-fit:contain;" />' : "") +
+        (rec.stickerCat ? '<img src="' + rec.stickerCat + '" alt="Sticker 2" style="width:54px;height:54px;object-fit:contain;" />' : "") +
+        "</div>";
+      box.innerHTML =
+        photoHtml +
+        '<p style="font-size:14px;line-height:1.7;">' + rec.body + "</p>" +
+        stickersHtml +
+        '<p style="font-family:\'Indie Flower\',cursive;font-size:18px;">To: ' + rec.toName + " | From: " + rec.fromName + "</p>";
     });
 
     document.getElementById("btnMyClovers").addEventListener("click", function () {
