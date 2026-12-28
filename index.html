@@ -733,14 +733,15 @@
         stickerPaw: state.stickerPaw,
         stickerCat: state.stickerCat
       };
-      state.activeRecord = rec;
+            state.activeRecord = rec;
       var all = readStorage("tripotri_clovers", []);
       all.unshift(rec);
       writeStorage("tripotri_clovers", all.slice(0, 10));
+      var targetBox = state.targetBoxId || getOrCreateMyBoxId(state.ownerName);
+      sendCloverToBox(targetBox, rec).catch(function () {});
       buildEnvelopeGrid();
       goScreen("screen-envelope");
-    });
-
+    }); 
         (function setupEnvelopePeekFlow() {
       var stage = document.getElementById("stageEnvelope");
       var box = document.getElementById("extractedLetter");
