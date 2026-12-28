@@ -857,22 +857,49 @@
       });
     })();
 
-    document.getElementById("btnMyClovers").addEventListener("click", function () {
+     document.getElementById("btnMyClovers").addEventListener("click", function () {
       var list = document.getElementById("cloverList");
-      var all = readStorage("tripotri_clovers", []);
-      list.innerHTML = all.length ? "" : '<div class="clover-item">No saved CLOVERS yet.</div>';
-      all.forEach(function (item) {
-        var row = document.createElement("div");
-        row.className = "clover-item";
-        row.innerHTML = '<span>To: ' + item.toName + '</span><button class="btn btn-ghost" type="button">Open</button>';
-        row.querySelector("button").addEventListener("click", function () {
-          state.activeRecord = item;
-          document.getElementById("fullscreenSheet").innerHTML = '<p>' + item.body + '</p>';
-          document.getElementById("fullscreenOverlay").classList.add("open");
+      var localAll = readStorage("tripotri_clovers", []);
+
+      function renderClovers(items) {
+        list.innerHTML = items.length ? "" : '<div class="clover-item">No saved CLOVERS yet.</div>';
+        items.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "clover-item";
+          row.innerHTML = '<span>To: ' + item.toName + '</span><button class="btn btn-ghost" type="button">Open</button>';
+          row.querySelector("button").addEventListener("click", function () {
+            state.activeRecord = item;
+            document.getElementById("fullscreenSheet").innerHTML = '<p>' + item.body + '</p>';
+            document.getElementById("fullscreenOverlay").classList.add("open");
+          });
+          list.appendChild(row);
         });
-        list.appendChild(row);
-      });
+      }
+
+      renderClovers(localAll);
       goScreen("screen-my");
+
+      var myBoxId = getOrCreateMyBoxId(state.ownerName);
+      fetchCloversForBox(myBoxId).then(function (remoteRows) {
+        if (!remoteRows || !remoteRows.length) return;
+        var seen = {};
+        var merged = [];
+        remoteRows.forEach(function (row) {
+          var payload = row && row.payload ? row.payload : row;
+          if (!payload) return;
+          var key = payload.id || row.id;
+          if (key && seen[key]) return;
+          if (key) seen[key] = true;
+          merged.push(payload);
+        });
+        localAll.forEach(function (item) {
+          var key = item && item.id;
+          if (key && seen[key]) return;
+          if (key) seen[key] = true;
+          merged.push(item);
+        });
+        renderClovers(merged.slice(0, 20));
+      }).catch(function () {});
     });
 
     document.getElementById("btnCloseFull").addEventListener("click", function () {
