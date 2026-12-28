@@ -611,12 +611,14 @@
 
     document.getElementById("btnGetClover").addEventListener("click", function () { goScreen("screen-get-link"); });
 
-    document.getElementById("btnGenerateLink").addEventListener("click", function () {
+        document.getElementById("btnGenerateLink").addEventListener("click", function () {
       var name = (document.getElementById("ownerNameInput").value || "").trim() || "Friend";
       state.ownerName = name;
       writeStorage("tripotri_owner", name);
+      var boxId = getOrCreateMyBoxId(name);
       var url = new URL(window.location.href);
       url.searchParams.set("to", name);
+      url.searchParams.set("box", boxId);
       document.getElementById("generatedLinkText").textContent = url.toString();
       document.getElementById("nameStepBox").style.display = "none";
       document.getElementById("linkResult").style.display = "flex";
