@@ -1112,5 +1112,58 @@
     })();
 </script>
   </script>
+  <script>
+(function () {
+  // 1) Giggle sound fix: duck Lofi volume while patting home bunny
+  var homeStage = document.getElementById("homeStage");
+  if (homeStage) {
+    homeStage.addEventListener("pointerdown", function () {
+      try {
+        if (typeof lofiAudio !== "undefined" && lofiAudio) {
+          var prevVol = lofiAudio.paused ? null : lofiAudio.volume;
+          if (prevVol !== null) {
+            lofiAudio.volume = 0.08;
+            setTimeout(function () {
+              if (lofiAudio) lofiAudio.volume = prevVol;
+            }, 900);
+          } else {
+            lofiAudio.volume = 0.25;
+          }
+        }
+      } catch (_) {}
+    }, true);
+  }
+
+  // 2) Back option fix: from link result, return to name step (screen-get-link)
+  function returnToNameStep(e) {
+    if (e) e.preventDefault();
+    var step = document.getElementById("nameStepBox");
+    var res = document.getElementById("linkResult");
+    if (step) step.style.display = "flex";
+    if (res) res.style.display = "none";
+    if (typeof goScreen === "function") goScreen("screen-get-link");
+  }
+
+  var getLinkScreen = document.getElementById("screen-get-link");
+  if (getLinkScreen) {
+    var linkRes = document.getElementById("linkResult");
+    var targets = [];
+
+    if (linkRes) {
+      linkRes.querySelectorAll("button, a, [data-go]").forEach(function (el) {
+        if (/back/i.test(el.textContent) || el.hasAttribute("data-go")) targets.push(el);
+      });
+    }
+
+    targets.forEach(function (btn) {
+      if (btn.getAttribute("data-go") === "screen-menu") {
+        btn.removeAttribute("data-go");
+      }
+      btn.setAttribute("data-back-to", "get-link");
+      btn.addEventListener("click", returnToNameStep, true);
+    });
+  }
+})();
+</script>
 </body>
 </html>
