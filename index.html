@@ -56,7 +56,6 @@
       font-family: "Lora", Georgia, serif;
     }
 
-    /* Home bunny: clean natural breathing + pat bounce */
     .home-stage {
       position: relative; width: 100%;
       display: flex; align-items: center; justify-content: center;
@@ -94,7 +93,6 @@
     .star.s1 { top: 20%; left: 12%; }
     .star.s2 { top: 20%; right: 12%; animation-delay: 0.7s; }
     .star.s3 { bottom: 18%; left: 50%; transform: translateX(-50%); animation-delay: 1.4s; }
-    .star.boost { transform: scale(1.7); filter: brightness(1.45); }
 
     @keyframes twinkle {
       0%, 100% { opacity: 0.35; transform: scale(0.85); }
@@ -153,7 +151,6 @@
       position: relative;
       overflow: hidden;
     }
-    .sweetie-card:
     .sweetie-heading { font-style: italic; font-size: 18px; color: var(--matcha-dark); }
     .sweetie-sub { font-size: 13px; color: var(--muted); }
     .link-pill-box {
@@ -161,7 +158,6 @@
       border-radius: 16px; padding: 12px 14px; font-size: 12px; word-break: break-all;
     }
 
-    /* Pure CSS stationery sheet inspired by 33395.jpg (no external template file) */
     .cloverkin-sheet {
       width: 100%;
       background: #FFFFFF;
@@ -175,156 +171,68 @@
       font-family: "Lora", Georgia, serif;
     }
 
-    /* Fixed frame size; user can pan/zoom inside to crop faces cleanly */
     .ck-photo-zone {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border: 1.5px dashed rgba(108, 112, 104, 0.55);
-      border-radius: 10px;
-      background: #FCFBF8;
-      cursor: pointer;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      border: 1.5px dashed rgba(108, 112, 104, 0.55); border-radius: 10px;
+      background: #FCFBF8; cursor: pointer; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
     }
     .ck-photo-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: #8C8E89;
-      font-size: 13px;
-      pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: #8C8E89; font-size: 13px; pointer-events: none;
     }
     .ck-photo-zone img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      transform-origin: center center;
-      user-select: none;
-      -webkit-user-drag: none;
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      display: none; transform-origin: center center; user-select: none; -webkit-user-drag: none;
     }
 
     .adjust-bar {
-      display: none;
-      width: 100%;
-      background: var(--ivory-deep);
-      border: 1px solid rgba(110, 130, 102, 0.35);
-      border-radius: 16px;
-      padding: 10px 14px;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      display: none; width: 100%; background: var(--ivory-deep);
+      border: 1px solid rgba(110, 130, 102, 0.35); border-radius: 16px;
+      padding: 10px 14px; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted);
     }
     .adjust-bar.show { display: flex; }
     .adjust-row { display: flex; align-items: center; gap: 8px; }
     .adjust-row input[type="range"] { flex: 1; accent-color: var(--matcha); }
 
-    /* Dashed ruled writing lines synced with text line-height */
-    .ck-lines-wrap {
-      position: relative;
-      width: 100%;
-      padding: 0 2px;
-    }
+    .ck-lines-wrap { position: relative; width: 100%; padding: 0 2px; }
     .ck-text-zone {
-      width: 100%;
-      min-height: 256px;
-      border: none;
-      background-color: transparent;
+      width: 100%; min-height: 256px; border: none; background-color: transparent;
       background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 30px,
-        rgba(140, 142, 137, 0.55) 30px,
-        rgba(140, 142, 137, 0.55) 31px
+        to bottom, transparent 0, transparent 30px,
+        rgba(140, 142, 137, 0.55) 30px, rgba(140, 142, 137, 0.55) 31px
       );
-      background-size: 100% 32px;
-      resize: none;
-      font-family: "Lora", Georgia, serif;
-      font-size: 14px;
-      line-height: 32px;
-      color: #363934;
-      outline: none;
-      padding: 0 2px;
-      white-space: pre-wrap;
-      word-break: break-word;
+      background-size: 100% 32px; resize: none; font-family: "Lora", Georgia, serif;
+      font-size: 14px; line-height: 32px; color: #363934; outline: none;
+      padding: 0 2px; white-space: pre-wrap; word-break: break-word;
     }
 
-    /* Bottom row: two blank sticker slots (cat & paw positions) + To/From */
     .ck-bottom-grid {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 4px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 4px;
     }
     .ck-sticker-slot {
-      width: 74px;
-      height: 74px;
-      flex-shrink: 0;
-      border: 1.5px dashed rgba(108, 112, 104, 0.5);
-      border-radius: 10px;
-      background: #FCFBF8;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #9A9C97;
-      font-size: 10px;
-      overflow: hidden;
-      position: relative;
+      width: 74px; height: 74px; flex-shrink: 0;
+      border: 1.5px dashed rgba(108, 112, 104, 0.5); border-radius: 10px;
+      background: #FCFBF8; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #9A9C97; font-size: 10px;
+      overflow: hidden; position: relative;
     }
     .ck-sticker-slot img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: none;
-      background: #FFFFFF;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; display: none; background: #FFFFFF;
     }
-    .ck-sticker-slot.filled {
-      border-color: transparent;
-      background: transparent;
-    }
+    .ck-sticker-slot.filled { border-color: transparent; background: transparent; }
     .ck-sticker-slot.filled .ck-stk-label { display: none; }
 
-    .ck-signoff {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-bottom: 4px;
-    }
+    .ck-signoff { flex: 1; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
     .ck-sign-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      border-bottom: 1.5px dashed rgba(108, 112, 104, 0.65);
-      padding-bottom: 2px;
+      display: flex; align-items: baseline; gap: 6px;
+      border-bottom: 1.5px dashed rgba(108, 112, 104, 0.65); padding-bottom: 2px;
     }
-    .ck-sign-label {
-      font-family: "Indie Flower", cursive;
-      font-size: 19px;
-      color: #2E312C;
-      flex-shrink: 0;
-    }
+    .ck-sign-label { font-family: "Indie Flower", cursive; font-size: 19px; color: #2E312C; flex-shrink: 0; }
     .ck-sign-val {
-      font-family: "Indie Flower", cursive;
-      font-size: 20px;
-      color: #2E312C;
-      line-height: 1.05;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-family: "Indie Flower", cursive; font-size: 20px; color: #2E312C;
+      line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .envelope-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
@@ -366,13 +274,13 @@
         <span class="star s2"></span>
         <span class="star s3"></span>
       </div>
+      <button class="btn btn-primary" id="btnEnterTripotri" type="button">Get my CLOVER</button>
     </section>
 
     <section class="screen" id="screen-menu">
       <img id="menuLogo" class="logo-img" src="./33191_2.png" alt="TRIPOTRI" />
       <img id="menuGirl" class="girl-img" src="./33227.png" alt="Clover Girl" />
       <button class="btn btn-primary" id="btnGetClover" type="button">Get my CLOVER</button>
-      <button class="btn btn-outline" id="btnGiveClover" type="button">Give someone CLOVER</button>
       <button class="btn btn-ghost" id="btnMyClovers" type="button">My CLOVERS</button>
     </section>
 
@@ -391,17 +299,6 @@
         <button class="btn btn-primary" id="btnCopyLink" type="button">Copy Link</button>
         <button class="btn btn-outline" id="btnShareLink" type="button">Share Link</button>
         <button class="btn btn-ghost" id="btnPreviewAsRecipient" type="button">Preview Letter</button>
-      </div>
-      <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
-    </section>
-
-    <section class="screen" id="screen-give-setup">
-      <img class="logo-img" src="./33191_2.png" alt="TRIPOTRI" />
-      <div class="unicorn-card">
-        <span class="badge">GIVE A CLOVER</span>
-        <input id="recipientInput" class="input-pill" type="text" placeholder="To (whose name)" maxlength="32" />
-        <input id="senderInput" class="input-pill" type="text" placeholder="From (your name)" maxlength="32" />
-        <button class="btn btn-primary" id="btnStartLetter" type="button">Write Letter</button>
       </div>
       <button class="btn btn-ghost" data-go="screen-menu" type="button">Back</button>
     </section>
@@ -490,18 +387,14 @@
     <div class="action-bar">
       <button class="btn btn-primary" id="btnShare" style="width:auto;" type="button">Share</button>
       <button class="btn btn-outline" id="btnSaveImg" style="width:auto;" type="button">Save Image</button>
+      <button class="btn btn-ghost" data-go="screen-get-link" type="button">Get my CLOVER</button>
       <button class="btn btn-ghost" id="btnCloseFull" type="button">Close</button>
     </div>
   </div>
 
-   <script>
-    // Replace with your preferred Lofi audio URL/file later
+  <script>
     var LOFI_TRACK_URL = "./lofi-song.mp3";
-     
-
-    // Keep empty for blank slots; optional custom stickers can be assigned per slot
     var STICKER_COLLECTION = { paw: "", cat: "" };
-
     var ENVELOPES = [
       { id: "kraft", label: "Kraft Lace", src: "./33250.jpg" },
       { id: "ribbon", label: "Blush Ribbon", src: "./33251.jpg" },
@@ -510,518 +403,105 @@
 
     var mem = {};
     function readStorage(k, fallback) {
-      try {
-        var r = window.localStorage.getItem(k);
-        return r ? JSON.parse(r) : fallback;
-      } catch (_) {
-        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : fallback;
-      }
+      try { var r = window.localStorage.getItem(k); return r ? JSON.parse(r) : fallback; }
+      catch (_) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : fallback; }
     }
     function writeStorage(k, v) {
-      try {
-        window.localStorage.setItem(k, JSON.stringify(v));
-      } catch (_) {
-        mem[k] = v;
-      }
+      try { window.localStorage.setItem(k, JSON.stringify(v)); }
+      catch (_) { mem[k] = v; }
     }
 
     var state = {
       mode: "direct",
       ownerName: readStorage("tripotri_owner", ""),
       toName: "",
-      fromName: readStorage("tripotri_owner", ""),
+      fromName: "",
       photoData: "",
       photoAdjust: { scale: 1, x: 0, y: 0 },
-      stickerPaw: STICKER_COLLECTION.paw || "",
-      stickerCat: STICKER_COLLECTION.cat || "",
+      stickerPaw: "",
+      stickerCat: "",
       activeStickerKey: "paw",
-      envelopeIndex: 0,
-      activeRecord: null,
-      generatedUrl: ""
+      selectedEnv: ENVELOPES[0],
+      activeRecord: null
     };
 
+    var lofiAudio = new Audio(LOFI_TRACK_URL);
+    lofiAudio.loop = true;
+    lofiAudio.volume = 0.25;
+
     function goScreen(id) {
-      var target = document.getElementById(id);
-      if (!target) return;
       document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
-      target.classList.add("active");
-      window.scrollTo(0, 0);
+      var target = document.getElementById(id);
+      if (target) target.classList.add("active");
     }
 
-    function syncLetterNames(toName, fromName) {
-      state.toName = toName || "";
-      state.fromName = fromName || "";
-      var toEl = document.getElementById("nameToDisplay");
-      var fromEl = document.getElementById("nameFromDisplay");
-      if (toEl) toEl.textContent = state.toName;
-      if (fromEl) fromEl.textContent = state.fromName;
-    }
-
-    function applyPhotoTransform() {
-      var img = document.getElementById("photoPreview");
-      if (!img) return;
-      var adj = state.photoAdjust;
-      img.style.transform = "translate(" + adj.x + "%, " + adj.y + "%) scale(" + adj.scale + ")";
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
-    }
-
-    function compressImageFile(file, maxSize, cb) {
-      var r = new FileReader();
-      r.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-          var c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL("image/png"));
-        };
-        img.onerror = function () { cb(r.result); };
-        img.src = r.result;
-      };
-      r.readAsDataURL(file);
-    }
-
-    function buildSheetHtml(rec) {
-      var adj = rec.photoAdjust || { scale: 1, x: 0, y: 0 };
-      var style = "display:block; transform:translate(" + adj.x + "%, " + adj.y + "%) scale(" + adj.scale + ");";
-      return (
-        '<div class="ck-photo-zone" style="pointer-events:none; border-style:' + (rec.photoData ? "solid; border-color:transparent;" : "dashed;") + '">' +
-          (rec.photoData ? '<img src="' + rec.photoData + '" style="' + style + '" alt="Photo" />' : "") +
-        "</div>" +
-        '<div class="ck-lines-wrap"><div class="ck-text-zone">' + escapeHtml(rec.body) + "</div></div>" +
-        '<div class="ck-bottom-grid">' +
-          '<div class="ck-sticker-slot ' + (rec.stickerPaw ? "filled" : "") + '" style="pointer-events:none;' + (rec.stickerPaw ? "" : "opacity:0;") + '">' +
-            (rec.stickerPaw ? '<img src="' + rec.stickerPaw + '" style="display:block;" alt="Sticker 1" />' : "") +
-          "</div>" +
-          '<div class="ck-signoff">' +
-            '<div class="ck-sign-row"><span class="ck-sign-label">To:</span><span class="ck-sign-val">' + escapeHtml(rec.toName || "") + "</span></div>" +
-            '<div class="ck-sign-row"><span class="ck-sign-label">From:</span><span class="ck-sign-val">' + escapeHtml(rec.fromName || "") + "</span></div>" +
-          "</div>" +
-          '<div class="ck-sticker-slot ' + (rec.stickerCat ? "filled" : "") + '" style="pointer-events:none;' + (rec.stickerCat ? "" : "opacity:0;") + '">' +
-            (rec.stickerCat ? '<img src="' + rec.stickerCat + '" style="display:block;" alt="Sticker 2" />' : "") +
-          "</div>" +
-        "</div>"
-      );
-    }
-
-    function buildEnvelopeGrid() {
-      var grid = document.getElementById("envelopeGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      ENVELOPES.forEach(function (env, idx) {
-        var card = document.createElement("div");
-        card.className = "env-card" + (idx === state.envelopeIndex ? " selected" : "");
-        card.innerHTML = '<img src="' + env.src + '" alt="' + env.label + '" /><div>' + env.label + "</div>";
-        card.addEventListener("click", function () {
-          state.envelopeIndex = idx;
-          buildEnvelopeGrid();
-          syncStageEnvelope();
-        });
-        grid.appendChild(card);
-      });
-      syncStageEnvelope();
-    }
-
-    function syncStageEnvelope() {
-      var stage = document.getElementById("stageEnvelope");
-      if (stage) {
-        stage.src = ENVELOPES[state.envelopeIndex].src;
-        stage.classList.remove("opened");
-      }
-      var preview = document.getElementById("extractedLetter");
-      if (preview) {
-        preview.classList.remove("show");
-        preview.innerHTML = "";
-      }
-      var hint = document.getElementById("envHint");
-      if (hint) hint.textContent = "Tap the envelope to open";
-    }
-
-    function openEnvelope() {
-      var rec = state.activeRecord;
-      if (!rec) return;
-      document.getElementById("stageEnvelope").classList.add("opened");
-      document.getElementById("envHint").textContent = "Tap the letter to read full screen";
-      var preview = document.getElementById("extractedLetter");
-      preview.innerHTML = buildSheetHtml(rec);
-      preview.classList.add("show");
-    }
-
-    function openFullscreen(rec) {
-      state.activeRecord = rec;
-      document.getElementById("fullscreenSheet").innerHTML = buildSheetHtml(rec);
-      document.getElementById("fullscreenOverlay").classList.add("open");
-    }
-
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      if (typeof ctx.roundRect === "function") {
-        ctx.roundRect(x, y, w, h, r);
-      } else {
-        ctx.rect(x, y, w, h);
-      }
-    }
-
-    function exportLetterPng(rec) {
-      var canvas = document.createElement("canvas");
-      canvas.width = 900;
-      canvas.height = 1480;
-      var ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      var fx = 60, fy = 60, fw = 780, fh = 585;
-
-      function drawRest() {
-        ctx.save();
-        ctx.strokeStyle = "rgba(140,142,137,0.55)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([12, 8]);
-        var lineStartY = 740, lineGap = 62, maxLines = 8;
-        for (var i = 0; i < maxLines; i++) {
-          var ly = lineStartY + i * lineGap;
-          ctx.beginPath();
-          ctx.moveTo(62, ly);
-          ctx.lineTo(838, ly);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        ctx.fillStyle = "#363934";
-        ctx.font = '400 28px "Lora", Georgia, serif';
-        var rawLines = String(rec.body || "").split("\n");
-        var y = lineStartY - 12;
-        rawLines.forEach(function (para) {
-          var words = para.split(" "), cur = "";
-          words.forEach(function (w) {
-            var test = cur ? cur + " " + w : w;
-            if (ctx.measureText(test).width > 760 && cur) {
-              ctx.fillText(cur, 64, y);
-              y += lineGap;
-              cur = w;
-            } else {
-              cur = test;
-            }
-          });
-          if (cur) {
-            ctx.fillText(cur, 64, y);
-            y += lineGap;
-          }
-        });
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(108,112,104,0.65)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([10, 6]);
-        ctx.beginPath(); ctx.moveTo(250, 1320); ctx.lineTo(650, 1320); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(250, 1395); ctx.lineTo(650, 1395); ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#2E312C";
-        ctx.font = '400 36px "Indie Flower", cursive';
-        ctx.fillText("To:  " + (rec.toName || ""), 256, 1310);
-        ctx.fillText("From:  " + (rec.fromName || ""), 256, 1385);
-
-        canvas.toBlob(function (blob) {
-          if (!blob) return;
-          var file = new File([blob], "tripotri-clover.png", { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], title: "TRIPOTRI Clover" }).catch(function () {});
-            return;
-          }
-          var url = URL.createObjectURL(blob), a = document.createElement("a");
-          a.href = url;
-          a.download = "tripotri-clover.png";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        }, "image/png");
-      }
-
-      function drawStickers() {
-        var pawDone = !rec.stickerPaw, catDone = !rec.stickerCat;
-        function check() { if (pawDone && catDone) drawRest(); }
-        if (rec.stickerPaw) {
-          var p = new Image();
-          p.onload = function () { ctx.drawImage(p, 60, 1255, 160, 160); pawDone = true; check(); };
-          p.onerror = function () { pawDone = true; check(); };
-          p.src = rec.stickerPaw;
-        }
-        if (rec.stickerCat) {
-          var c = new Image();
-          c.onload = function () { ctx.drawImage(c, 680, 1255, 160, 160); catDone = true; check(); };
-          c.onerror = function () { catDone = true; check(); };
-          c.src = rec.stickerCat;
-        }
-        check();
-      }
-
-      if (rec.photoData) {
-        var ph = new Image();
-        ph.onload = function () {
-          var adj = rec.photoAdjust || { scale: 1, x: 0, y: 0 };
-          ctx.save();
-          drawRoundedRect(ctx, fx, fy, fw, fh, 18);
-          ctx.clip();
-          var cover = Math.max(fw / ph.width, fh / ph.height) * adj.scale;
-          var dw = ph.width * cover, dh = ph.height * cover;
-          var dx = fx + (fw - dw) / 2 + (fw * adj.x) / 100;
-          var dy = fy + (fh - dh) / 2 + (fh * adj.y) / 100;
-          ctx.drawImage(ph, dx, dy, dw, dh);
-          ctx.restore();
-          drawStickers();
-        };
-        ph.onerror = drawStickers;
-        ph.src = rec.photoData;
-      } else {
-        ctx.save();
-        ctx.strokeStyle = "rgba(108,112,104,0.5)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([12, 8]);
-        ctx.strokeRect(fx, fy, fw, fh);
-        ctx.restore();
-        drawStickers();
-      }
-    }
-
-    function renderMyClovers() {
-      var list = document.getElementById("cloverList");
-      var all = readStorage("tripotri_clovers", []);
-      if (!all.length) {
-        list.innerHTML = '<p style="text-align:center; color:var(--muted);">No CLOVERS yet.</p>';
-        return;
-      }
-      list.innerHTML = all.map(function (item) {
-        return (
-          '<div class="clover-item"><div><strong>' +
-          (item.mode === "link" ? "Tripotri link" : "Direct gift") +
-          '</strong><div style="font-size:12px; color:var(--muted);">To: ' +
-          escapeHtml(item.toName || "—") +
-          " · From: " +
-          escapeHtml(item.fromName || "—") +
-          '</div></div><button class="btn btn-ghost" data-id="' +
-          item.id +
-          '" type="button">Open</button></div>'
-        );
-      }).join("");
-      list.querySelectorAll("[data-id]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var found = all.find(function (x) { return String(x.id) === btn.dataset.id; });
-          if (found) openFullscreen(found);
-        });
-      });
-    }
-
-    // Event delegation so Back / navigation always works
-    document.addEventListener("click", function (e) {
-      var goBtn = e.target.closest("[data-go]");
-      if (goBtn) {
-        e.preventDefault();
-        goScreen(goBtn.getAttribute("data-go"));
-      }
-    });
-
-    // Lofi toggle
-    var lofiAudio = null, lofiOn = false;
-    document.getElementById("audioToggle").addEventListener("click", function () {
-      lofiOn = !lofiOn;
-      this.textContent = lofiOn ? "Lofi: On" : "Lofi: Off";
-      if (!LOFI_TRACK_URL) return;
-      if (!lofiAudio) { lofiAudio = new Audio(LOFI_TRACK_URL); lofiAudio.loop = true; }
-      if (lofiOn) lofiAudio.play().catch(function () {});
-      else lofiAudio.pause();
-    });
-
-    // Giggle + home bunny pat
-    function playGiggle() {
+    function duckLofiForGiggle() {
       try {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        var ctx = new Ctx();
-        [580, 740, 680, 880, 960].forEach(function (f, i) {
-          var t = ctx.currentTime + i * 0.075;
-          var osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f * 0.9, t);
-          osc.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.06);
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-          osc.connect(g).connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.09);
-        });
+        if (!lofiAudio) return;
+        var wasPlaying = !lofiAudio.paused;
+        var prevVol = lofiAudio.volume;
+        if (wasPlaying) {
+          lofiAudio.volume = 0.02;
+          clearTimeout(window.__triDuckTimer);
+          window.__triDuckTimer = setTimeout(function () {
+            if (lofiAudio) lofiAudio.volume = Math.min(prevVol || 0.25, 0.25);
+          }, 1400);
+        }
       } catch (_) {}
     }
 
-    var homeStage = document.getElementById("homeStage");
-    var patBusy = false;
-    if (homeStage) {
-      homeStage.addEventListener("click", function () {
-        if (patBusy) return;
-        patBusy = true;
-        var stars = document.querySelectorAll(".star");
-        var toast = document.getElementById("tickleToast");
-        homeStage.classList.add("pat-bounce");
-        stars.forEach(function (s) { s.classList.add("boost"); });
-        playGiggle();
-        if (toast) toast.classList.add("show");
-        setTimeout(function () {
-          if (toast) toast.classList.remove("show");
-          homeStage.classList.remove("pat-bounce");
-          stars.forEach(function (s) { s.classList.remove("boost"); });
-          patBusy = false;
-          goScreen("screen-menu");
-        }, 1200);
-      });
-    }
-
-    // Menu & link flow
-    document.getElementById("btnGetClover").addEventListener("click", function () {
-      if (state.ownerName) document.getElementById("ownerNameInput").value = state.ownerName;
-      document.getElementById("nameStepBox").style.display = "flex";
-      document.getElementById("linkResult").style.display = "none";
-      goScreen("screen-get-link");
+    document.getElementById("audioToggle").addEventListener("click", function () {
+      if (lofiAudio.paused) {
+        lofiAudio.play().then(function () {
+          document.getElementById("audioToggle").textContent = "Lofi: On";
+        }).catch(function () {});
+      } else {
+        lofiAudio.pause();
+        document.getElementById("audioToggle").textContent = "Lofi: Off";
+      }
     });
 
+    document.getElementById("homeStage").addEventListener("pointerdown", function () {
+      duckLofiForGiggle();
+      var stage = document.getElementById("homeStage");
+      stage.classList.remove("pat-bounce");
+      void stage.offsetWidth;
+      stage.classList.add("pat-bounce");
+      var toast = document.getElementById("tickleToast");
+      toast.classList.add("show");
+      setTimeout(function () { toast.classList.remove("show"); }, 1100);
+    }, true);
+
+    document.getElementById("btnEnterTripotri").addEventListener("click", function () { goScreen("screen-menu"); });
+    document.getElementById("btnGetClover").addEventListener("click", function () { goScreen("screen-get-link"); });
+
     document.getElementById("btnGenerateLink").addEventListener("click", function () {
-      var name = document.getElementById("ownerNameInput").value.trim() || "Friend";
+      var name = (document.getElementById("ownerNameInput").value || "").trim() || "Friend";
       state.ownerName = name;
       writeStorage("tripotri_owner", name);
-      var link = window.location.href.split("?")[0] + "?to=" + encodeURIComponent(name);
-      state.generatedUrl = link;
-      document.getElementById("generatedLinkText").textContent = link;
+      var url = new URL(window.location.href);
+      url.searchParams.set("to", name);
+      document.getElementById("generatedLinkText").textContent = url.toString();
       document.getElementById("nameStepBox").style.display = "none";
       document.getElementById("linkResult").style.display = "flex";
     });
 
     document.getElementById("btnCopyLink").addEventListener("click", function () {
-      if (!state.generatedUrl) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(state.generatedUrl).then(function () { alert("Link copied!"); }).catch(function () {});
-      }
+      var txt = document.getElementById("generatedLinkText").textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
     });
 
     document.getElementById("btnShareLink").addEventListener("click", function () {
-      if (!state.generatedUrl) return;
-      if (navigator.share) {
-        navigator.share({
-          title: "TRIPOTRI — Send me a CLOVER",
-          text: "Here you go sweetie......",
-          url: state.generatedUrl
-        }).catch(function () {});
-      }
+      var txt = document.getElementById("generatedLinkText").textContent || "";
+      if (navigator.share) navigator.share({ title: "TRIPOTRI CLOVER", url: txt }).catch(function () {});
     });
 
     document.getElementById("btnPreviewAsRecipient").addEventListener("click", function () {
-      state.mode = "link";
-      syncLetterNames(state.ownerName || "Friend", "");
+      state.toName = state.ownerName || "Friend";
+      document.getElementById("nameToDisplay").textContent = state.toName;
       goScreen("screen-letter");
     });
 
-    document.getElementById("btnGiveClover").addEventListener("click", function () {
-      if (state.ownerName) document.getElementById("senderInput").value = state.ownerName;
-      goScreen("screen-give-setup");
-    });
-
-    document.getElementById("btnStartLetter").addEventListener("click", function () {
-      var toVal = document.getElementById("recipientInput").value.trim();
-      var fromVal = document.getElementById("senderInput").value.trim() || state.ownerName;
-      if (fromVal) {
-        state.ownerName = fromVal;
-        writeStorage("tripotri_owner", fromVal);
-      }
-      state.mode = "direct";
-      syncLetterNames(toVal, fromVal);
-      goScreen("screen-letter");
-    });
-
-    document.getElementById("btnMyClovers").addEventListener("click", function () {
-      renderMyClovers();
-      goScreen("screen-my");
-    });
-
-    // Photo upload + drag/zoom/pan crop
-    var photoSlot = document.getElementById("photoSlot");
-    var photoInput = document.getElementById("photoInput");
-    photoSlot.addEventListener("click", function () {
-      if (!state.photoData) photoInput.click();
-    });
-    document.getElementById("btnPhotoChange").addEventListener("click", function () {
-      photoInput.click();
-    });
-
-    var draggingPhoto = false, dragStartX = 0, dragStartY = 0;
-    photoSlot.addEventListener("pointerdown", function (e) {
-      if (!state.photoData) return;
-      draggingPhoto = true;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      photoSlot.setPointerCapture(e.pointerId);
-    });
-    photoSlot.addEventListener("pointermove", function (e) {
-      if (!draggingPhoto) return;
-      var rect = photoSlot.getBoundingClientRect();
-      var dx = ((e.clientX - dragStartX) / rect.width) * 100;
-      var dy = ((e.clientY - dragStartY) / rect.height) * 100;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      state.photoAdjust.x = Math.max(-45, Math.min(45, state.photoAdjust.x + dx));
-      state.photoAdjust.y = Math.max(-45, Math.min(45, state.photoAdjust.y + dy));
-      document.getElementById("photoX").value = Math.round(state.photoAdjust.x);
-      document.getElementById("photoY").value = Math.round(state.photoAdjust.y);
-      applyPhotoTransform();
-    });
-    photoSlot.addEventListener("pointerup", function () { draggingPhoto = false; });
-
-    photoInput.addEventListener("change", function (e) {
-      var f = e.target.files && e.target.files[0];
-      if (!f) return;
-      compressImageFile(f, 900, function (url) {
-        state.photoData = url;
-        state.photoAdjust = { scale: 1, x: 0, y: 0 };
-        document.getElementById("photoZoom").value = 1;
-        document.getElementById("photoX").value = 0;
-        document.getElementById("photoY").value = 0;
-        document.getElementById("photoPlaceholder").style.display = "none";
-        var p = document.getElementById("photoPreview");
-        p.src = url;
-        p.style.display = "block";
-        applyPhotoTransform();
-        document.getElementById("photoAdjustBar").classList.add("show");
-      });
-    });
-
-    document.getElementById("photoZoom").addEventListener("input", function (e) {
-      state.photoAdjust.scale = parseFloat(e.target.value) || 1;
-      applyPhotoTransform();
-    });
-    document.getElementById("photoX").addEventListener("input", function (e) {
-      state.photoAdjust.x = parseFloat(e.target.value) || 0;
-      applyPhotoTransform();
-    });
-    document.getElementById("photoY").addEventListener("input", function (e) {
-      state.photoAdjust.y = parseFloat(e.target.value) || 0;
-      applyPhotoTransform();
-    });
-    document.getElementById("btnPhotoReset").addEventListener("click", function () {
-      state.photoAdjust = { scale: 1, x: 0, y: 0 };
-      document.getElementById("photoZoom").value = 1;
-      document.getElementById("photoX").value = 0;
-      document.getElementById("photoY").value = 0;
-      applyPhotoTransform();
-    });
-
-    // Stickers: open file picker when collection is empty
     var stickerInput = document.getElementById("stickerInput");
     function applyStickerData(key, url) {
       if (key === "paw") {
@@ -1039,10 +519,7 @@
     function openStickerPicker(key) {
       state.activeStickerKey = key;
       var preset = STICKER_COLLECTION[key];
-      if (preset) {
-        applyStickerData(key, preset);
-        return;
-      }
+      if (preset) { applyStickerData(key, preset); return; }
       stickerInput.value = "";
       stickerInput.click();
     }
@@ -1051,121 +528,116 @@
     stickerInput.addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
-      compressImageFile(f, 320, function (url) {
-        applyStickerData(state.activeStickerKey, url);
-      });
+      var reader = new FileReader();
+      reader.onload = function () { applyStickerData(state.activeStickerKey, reader.result); };
+      reader.readAsDataURL(f);
     });
 
-    // Seal & Choose Envelope
+    function buildEnvelopeGrid() {
+      var grid = document.getElementById("envelopeGrid");
+      grid.innerHTML = "";
+      ENVELOPES.forEach(function (env, idx) {
+        var card = document.createElement("div");
+        card.className = "env-card" + (idx === 0 ? " selected" : "");
+        card.innerHTML = '<img src="' + env.src + '" alt="' + env.label + '" /><div>' + env.label + "</div>";
+        card.addEventListener("click", function () {
+          document.querySelectorAll(".env-card").forEach(function (c) { c.classList.remove("selected"); });
+          card.classList.add("selected");
+          state.selectedEnv = env;
+          document.getElementById("stageEnvelope").src = env.src;
+          document.getElementById("stageEnvelope").classList.remove("opened");
+          document.getElementById("extractedLetter").classList.remove("show");
+        });
+        grid.appendChild(card);
+      });
+      document.getElementById("stageEnvelope").src = state.selectedEnv.src;
+    }
+
     document.getElementById("btnSealEnvelope").addEventListener("click", function () {
       var bodyEl = document.getElementById("letterBody");
       var rec = {
         id: Date.now(),
-        mode: state.mode,
-        toName: state.toName,
-        fromName: state.fromName,
+        toName: state.toName || state.ownerName || "Friend",
+        fromName: state.fromName || "A Cloverkin",
         body: (bodyEl && bodyEl.value.trim()) || "Wishing you a calm, bright New Year.",
         photoData: state.photoData,
-        photoAdjust: {
-          scale: state.photoAdjust.scale,
-          x: state.photoAdjust.x,
-          y: state.photoAdjust.y
-        },
         stickerPaw: state.stickerPaw,
         stickerCat: state.stickerCat
       };
       state.activeRecord = rec;
-      try {
-        var all = readStorage("tripotri_clovers", []);
-        all.unshift(rec);
-        writeStorage("tripotri_clovers", all.slice(0, 10));
-      } catch (_) {}
+      var all = readStorage("tripotri_clovers", []);
+      all.unshift(rec);
+      writeStorage("tripotri_clovers", all.slice(0, 10));
       buildEnvelopeGrid();
       goScreen("screen-envelope");
     });
 
-    document.getElementById("stageEnvelope").addEventListener("click", openEnvelope);
-    document.getElementById("extractedLetter").addEventListener("click", function () {
-      if (state.activeRecord) openFullscreen(state.activeRecord);
+    document.getElementById("stageEnvelope").addEventListener("click", function () {
+      document.getElementById("stageEnvelope").classList.add("opened");
+      var rec = state.activeRecord;
+      if (!rec) return;
+      var box = document.getElementById("extractedLetter");
+      box.innerHTML = '<p style="font-size:14px;line-height:1.7;">' + rec.body + '</p><p style="font-family:\'Indie Flower\',cursive;font-size:18px;">To: ' + rec.toName + ' | From: ' + rec.fromName + '</p>';
+      box.classList.add("show");
     });
+
+    document.getElementById("btnMyClovers").addEventListener("click", function () {
+      var list = document.getElementById("cloverList");
+      var all = readStorage("tripotri_clovers", []);
+      list.innerHTML = all.length ? "" : '<div class="clover-item">No saved CLOVERS yet.</div>';
+      all.forEach(function (item) {
+        var row = document.createElement("div");
+        row.className = "clover-item";
+        row.innerHTML = '<span>To: ' + item.toName + '</span><button class="btn btn-ghost" type="button">Open</button>';
+        row.querySelector("button").addEventListener("click", function () {
+          state.activeRecord = item;
+          document.getElementById("fullscreenSheet").innerHTML = '<p>' + item.body + '</p>';
+          document.getElementById("fullscreenOverlay").classList.add("open");
+        });
+        list.appendChild(row);
+      });
+      goScreen("screen-my");
+    });
+
     document.getElementById("btnCloseFull").addEventListener("click", function () {
       document.getElementById("fullscreenOverlay").classList.remove("open");
     });
-    document.getElementById("btnSaveImg").addEventListener("click", function () {
-      if (state.activeRecord) exportLetterPng(state.activeRecord);
-    });
-    document.getElementById("btnShare").addEventListener("click", function () {
-      var rec = state.activeRecord;
-      if (!rec) return;
-      var text = "To: " + rec.toName + "\n" + rec.body + "\nFrom: " + rec.fromName;
-      if (navigator.share) navigator.share({ title: "TRIPOTRI Clover", text: text }).catch(function () {});
+
+    document.querySelectorAll("[data-go]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.getElementById("fullscreenOverlay").classList.remove("open");
+        goScreen(btn.getAttribute("data-go"));
+      });
     });
 
-    // Incoming link
+    var screenGetLink = document.getElementById("screen-get-link");
+    if (screenGetLink) {
+      screenGetLink.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest("button, a, [data-go]");
+        if (!btn) return;
+        var linkRes = document.getElementById("linkResult");
+        var isResultVisible = linkRes && getComputedStyle(linkRes).display !== "none";
+        var txt = (btn.textContent || "").trim().toLowerCase();
+        if (isResultVisible && (txt.includes("back") || btn.getAttribute("data-go") === "screen-menu")) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          document.getElementById("nameStepBox").style.display = "flex";
+          linkRes.style.display = "none";
+          goScreen("screen-get-link");
+        }
+      }, true);
+    }
+
     (function () {
       var toParam = new URLSearchParams(window.location.search).get("to");
       if (toParam) {
         state.mode = "link";
-        syncLetterNames(toParam, "");
+        state.toName = toParam;
+        document.getElementById("nameToDisplay").textContent = toParam;
         goScreen("screen-letter");
       }
     })();
-<script>
-(function () {
-  // 1) Giggle sound: Lofi চললে অনেক নিচে নামিয়ে দাও (0.02), pat করলে 1.4s পর ফিরবে
-  function duckLofiForGiggle() {
-    try {
-      if (typeof lofiAudio !== "undefined" && lofiAudio) {
-        var wasPlaying = !lofiAudio.paused;
-        var prevVol = lofiAudio.volume;
-        if (wasPlaying) {
-          lofiAudio.volume = 0.02;
-          clearTimeout(window.__triDuckTimer);
-          window.__triDuckTimer = setTimeout(function () {
-            if (lofiAudio) lofiAudio.volume = Math.min(prevVol || 0.25, 0.25);
-          }, 1400);
-        } else {
-          lofiAudio.volume = 0.18;
-        }
-      }
-    } catch (_) {}
-  }
-
-  document.addEventListener("pointerdown", function (e) {
-    if (e.target && e.target.closest("#homeStage, .bunny-wrap, [data-pat]")) {
-      duckLofiForGiggle();
-    }
-  }, true);
-
-  // 2) Link result Back: পুরো screen-get-link এর ভেতরের Back বাটন ধরে capture phase-এ আটকাও
-  function goBackToNameStep(e) {
-    var linkRes = document.getElementById("linkResult");
-    var isResultVisible = linkRes && getComputedStyle(linkRes).display !== "none";
-    if (!isResultVisible) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-
-    var step = document.getElementById("nameStepBox");
-    if (step) step.style.display = "flex";
-    if (linkRes) linkRes.style.display = "none";
-    if (typeof goScreen === "function") goScreen("screen-get-link");
-  }
-
-  var screenGetLink = document.getElementById("screen-get-link");
-  if (screenGetLink) {
-    screenGetLink.addEventListener("click", function (e) {
-      var btn = e.target && e.target.closest("button, a, [data-go]");
-      if (!btn) return;
-      var txt = (btn.textContent || "").trim().toLowerCase();
-      var goTarget = btn.getAttribute("data-go");
-      if (txt.includes("back") || goTarget === "screen-menu") {
-        goBackToNameStep(e);
-      }
-    }, true);
-  }
-})();
-</script>
+  </script>
 </body>
 </html>
